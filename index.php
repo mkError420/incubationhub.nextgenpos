@@ -342,6 +342,28 @@ require_once __DIR__ . '/includes/header.php';
 
         </div>
 
+        <?php
+        $trackRecordVideos = array_values(array_filter(getTrackRecordVideos(true), function ($vid) {
+            $path = ltrim((string)($vid['video_path'] ?? ''), '/');
+            return $path !== '' && file_exists(__DIR__ . '/' . $path);
+        }));
+        if (!empty($trackRecordVideos)):
+            $videoCount = count($trackRecordVideos);
+            $videoGridClass = $videoCount === 1
+                ? 'grid grid-cols-1 max-w-4xl mx-auto gap-8'
+                : ($videoCount === 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-8' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8');
+        ?>
+            <div class="mt-12 <?= $videoGridClass ?>">
+                <?php foreach ($trackRecordVideos as $vid): ?>
+                    <div class="rounded-3xl overflow-hidden border border-gray-200 bg-slate-950 shadow-sm">
+                        <video class="w-full aspect-video object-cover block" controls preload="metadata" playsinline>
+                            <source src="<?= htmlspecialchars(ltrim($vid['video_path'], '/')) ?>" type="<?= htmlspecialchars($vid['mime_type'] ?? 'video/mp4') ?>">
+                        </video>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
     </div>
 </section>
 

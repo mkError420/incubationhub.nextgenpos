@@ -576,6 +576,20 @@ function ensureDatabaseSchema(PDO $pdo) {
             INDEX `idx_status` (`status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+        // 8. track_record_videos
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `track_record_videos` (
+            `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `video_path` VARCHAR(255) NOT NULL,
+            `original_filename` VARCHAR(255) DEFAULT NULL,
+            `mime_type` VARCHAR(100) DEFAULT 'video/mp4',
+            `file_size` INT UNSIGNED DEFAULT 0,
+            `status` ENUM('Active', 'Draft') DEFAULT 'Active',
+            `sort_order` INT DEFAULT 0,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX `idx_status` (`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
         // 5. newsletter_subscribers
         $pdo->exec("CREATE TABLE IF NOT EXISTS `newsletter_subscribers` (
             `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -602,6 +616,20 @@ function ensureDatabaseSchema(PDO $pdo) {
             INDEX `idx_status` (`status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+        // 8. track_record_videos
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `track_record_videos` (
+            `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `video_path` VARCHAR(255) NOT NULL,
+            `original_filename` VARCHAR(255) DEFAULT NULL,
+            `mime_type` VARCHAR(100) DEFAULT 'video/mp4',
+            `file_size` INT UNSIGNED DEFAULT 0,
+            `status` ENUM('Active', 'Draft') DEFAULT 'Active',
+            `sort_order` INT DEFAULT 0,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX `idx_status` (`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
         // 7. network_partners
         $pdo->exec("CREATE TABLE IF NOT EXISTS `network_partners` (
             `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -620,6 +648,20 @@ function ensureDatabaseSchema(PDO $pdo) {
             `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             INDEX `idx_category` (`category`),
+            INDEX `idx_status` (`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        // 8. track_record_videos
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `track_record_videos` (
+            `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `video_path` VARCHAR(255) NOT NULL,
+            `original_filename` VARCHAR(255) DEFAULT NULL,
+            `mime_type` VARCHAR(100) DEFAULT 'video/mp4',
+            `file_size` INT UNSIGNED DEFAULT 0,
+            `status` ENUM('Active', 'Draft') DEFAULT 'Active',
+            `sort_order` INT DEFAULT 0,
+            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             INDEX `idx_status` (`status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
@@ -2362,6 +2404,333 @@ function deleteNetworkPartner($id) {
 
 /**
  * ============================================================
+ * Dynamic Track Record Videos Management (Dual Persistence)
+ * ============================================================
+ */
+
+function getTrackRecordVideosFallbackFilePath() {
+    return __DIR__ . '/../assets/track_record_videos_fallback.json';
+}
+
+function getTrackRecordVideosFromFallbackFile() {
+    $filePath = getTrackRecordVideosFallbackFilePath();
+    if (file_exists($filePath)) {
+        $json = @file_get_contents($filePath);
+        if ($json !== false && $json !== '') {
+            $data = json_decode($json, true);
+            if (is_array($data) && json_last_error() === JSON_ERROR_NONE) {
+                return $data;
+            }
+        }
+    }
+    return [];
+}
+
+function saveTrackRecordVideoToFallbackFile(array $data) {
+    $filePath = getTrackRecordVideosFallbackFilePath();
+    $dir = dirname($filePath);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0777, true);
+    }
+
+    $videos = getTrackRecordVideosFromFallbackFile();
+    $id = !empty($data['id']) ? (int)$data['id'] : null;
+
+    $record = [
+        'id'                => $id,
+        'video_path'        => (string)($data['video_path'] ?? ''),
+        'original_filename' => (string)($data['original_filename'] ?? ''),
+        'mime_type'         => (string)($data['mime_type'] ?? 'video/mp4'),
+        'file_size'         => (int)($data['file_size'] ?? 0),
+        'status'            => in_array($data['status'] ?? '', ['Active', 'Draft']) ? $data['status'] : 'Active',
+        'sort_order'        => (int)($data['sort_order'] ?? 0),
+        'created_at'        => (string)($data['created_at'] ?? date('Y-m-d H:i:s')),
+    ];
+
+    $found = false;
+    if ($id) {
+        foreach ($videos as $idx => $v) {
+            if ((int)($v['id'] ?? 0) === $id) {
+                $record['created_at'] = $v['created_at'] ?? $record['created_at'];
+                $videos[$idx] = array_merge($v, $record);
+                $found = true;
+                break;
+            }
+        }
+    }
+
+    if (!$found) {
+        $maxId = 0;
+        foreach ($videos as $v) {
+            if ((int)($v['id'] ?? 0) > $maxId) {
+                $maxId = (int)$v['id'];
+            }
+        }
+        $record['id'] = $id ?: ($maxId + 1);
+        $videos[] = $record;
+    }
+
+    usort($videos, function ($a, $b) {
+        $soA = (int)($a['sort_order'] ?? 0);
+        $soB = (int)($b['sort_order'] ?? 0);
+        if ($soA === $soB) {
+            return ((int)($a['id'] ?? 0)) <=> ((int)($b['id'] ?? 0));
+        }
+        return $soA <=> $soB;
+    });
+
+    return @file_put_contents($filePath, json_encode($videos, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
+}
+
+function deleteTrackRecordVideoFromFallbackFile($id) {
+    $filePath = getTrackRecordVideosFallbackFilePath();
+    $videos = getTrackRecordVideosFromFallbackFile();
+    $filtered = [];
+    foreach ($videos as $v) {
+        if ((int)($v['id'] ?? 0) !== (int)$id) {
+            $filtered[] = $v;
+        }
+    }
+    return @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
+}
+
+function deleteTrackRecordVideoFile($path) {
+    if (empty($path)) {
+        return false;
+    }
+    $clean = ltrim($path, '/\\');
+    $clean = preg_replace('#^\.\./#', '', $clean);
+    if (strpos($clean, 'assets/uploads/track_record_videos/') === 0 && !str_contains($clean, '..')) {
+        $fullPath = __DIR__ . '/../' . $clean;
+        if (file_exists($fullPath) && is_file($fullPath) && basename($fullPath) !== 'index.html') {
+            return @unlink($fullPath);
+        }
+    }
+    return false;
+}
+
+function processTrackRecordVideoUpload($fileKey) {
+    if (!isset($_FILES[$fileKey]) || !is_array($_FILES[$fileKey])) {
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'No video file was received.'];
+    }
+
+    $file = $_FILES[$fileKey];
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $errorMap = [
+            UPLOAD_ERR_INI_SIZE   => 'Uploaded video exceeds the server upload_max_filesize limit.',
+            UPLOAD_ERR_FORM_SIZE  => 'Uploaded video exceeds the form MAX_FILE_SIZE limit.',
+            UPLOAD_ERR_PARTIAL    => 'Video was only partially uploaded. Please try again.',
+            UPLOAD_ERR_NO_FILE    => 'Please choose a video file from your device.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Missing temporary folder on server.',
+            UPLOAD_ERR_CANT_WRITE => 'Failed to write video file to disk.',
+            UPLOAD_ERR_EXTENSION  => 'A PHP extension stopped the video upload.',
+        ];
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => $errorMap[$file['error']] ?? ('Upload error code: ' . $file['error'])];
+    }
+
+    $allowedExts = ['mp4', 'webm', 'ogg', 'ogv', 'mov', 'm4v'];
+    $origName = (string)($file['name'] ?? '');
+    $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+
+    if (!in_array($ext, $allowedExts, true)) {
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Invalid video format (.' . htmlspecialchars($ext) . '). Allowed: MP4, WEBM, OGG, MOV, M4V.'];
+    }
+
+    $maxBytes = 100 * 1024 * 1024;
+    $fileSize = (int)($file['size'] ?? 0);
+    if ($fileSize <= 0 || $fileSize > $maxBytes) {
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Video file size must be between 1 byte and 100MB.'];
+    }
+
+    $mimeMap = [
+        'mp4'  => 'video/mp4',
+        'm4v'  => 'video/mp4',
+        'webm' => 'video/webm',
+        'ogg'  => 'video/ogg',
+        'ogv'  => 'video/ogg',
+        'mov'  => 'video/quicktime',
+    ];
+    $detectedMime = $mimeMap[$ext] ?? 'video/mp4';
+    if (function_exists('finfo_open') && !empty($file['tmp_name'])) {
+        $finfo = @finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo) {
+            $probe = @finfo_file($finfo, $file['tmp_name']);
+            @finfo_close($finfo);
+            if (is_string($probe) && $probe !== '' && $probe !== 'application/octet-stream') {
+                if (strpos($probe, 'video/') !== 0 && $probe !== 'application/mp4') {
+                    return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Uploaded file is not a valid video (' . htmlspecialchars($probe) . ').'];
+                }
+                $detectedMime = $probe;
+            }
+        }
+    }
+
+    $targetDir = __DIR__ . '/../assets/uploads/track_record_videos/';
+    if (!is_dir($targetDir)) {
+        @mkdir($targetDir, 0777, true);
+    }
+
+    $safeName = 'track_video_' . time() . '_' . substr(md5(uniqid((string)mt_rand(), true)), 0, 8) . '.' . $ext;
+    $targetPath = $targetDir . $safeName;
+
+    if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Could not save uploaded video to destination directory.'];
+    }
+
+    return [
+        'success'           => true,
+        'path'              => 'assets/uploads/track_record_videos/' . $safeName,
+        'original_filename' => basename($origName),
+        'mime_type'         => $detectedMime,
+        'file_size'         => $fileSize,
+        'error'             => '',
+    ];
+}
+
+function getTrackRecordVideos($activeOnly = false) {
+    $pdo = getDbConnection();
+    if ($pdo !== null) {
+        try {
+            $sql = "SELECT * FROM track_record_videos";
+            if ($activeOnly) {
+                $sql .= " WHERE status = 'Active'";
+            }
+            $sql .= " ORDER BY sort_order ASC, id ASC";
+            $stmt = $pdo->query($sql);
+            return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            error_log("Failed to fetch track record videos from MySQL: " . $e->getMessage());
+        }
+    }
+
+    $videos = getTrackRecordVideosFromFallbackFile();
+    if ($activeOnly) {
+        $videos = array_filter($videos, function ($v) {
+            return isset($v['status']) && $v['status'] === 'Active';
+        });
+    }
+    return array_values($videos);
+}
+
+function getTrackRecordVideoById($id) {
+    $id = (int)$id;
+    $pdo = getDbConnection();
+    if ($pdo !== null) {
+        try {
+            $stmt = $pdo->prepare("SELECT * FROM track_record_videos WHERE id = :id LIMIT 1");
+            $stmt->execute([':id' => $id]);
+            $row = $stmt->fetch();
+            return $row ?: null;
+        } catch (PDOException $e) {
+            error_log("Failed to get track record video by id from MySQL: " . $e->getMessage());
+        }
+    }
+
+    foreach (getTrackRecordVideosFromFallbackFile() as $v) {
+        if ((int)($v['id'] ?? 0) === $id) {
+            return $v;
+        }
+    }
+    return null;
+}
+
+function saveTrackRecordVideo(array $data) {
+    $id               = !empty($data['id']) ? (int)$data['id'] : null;
+    $videoPath        = trim($data['video_path'] ?? '');
+    $originalFilename = trim($data['original_filename'] ?? '');
+    $mimeType         = trim($data['mime_type'] ?? 'video/mp4');
+    $fileSize         = (int)($data['file_size'] ?? 0);
+    $status           = in_array($data['status'] ?? '', ['Active', 'Draft']) ? $data['status'] : 'Active';
+    $sortOrder        = (int)($data['sort_order'] ?? 0);
+
+    $pdo = getDbConnection();
+    $dbSaved = false;
+
+    if ($pdo !== null) {
+        try {
+            if ($id) {
+                $stmt = $pdo->prepare("UPDATE track_record_videos SET
+                    video_path = :video_path, original_filename = :original_filename, mime_type = :mime_type,
+                    file_size = :file_size, status = :status, sort_order = :sort_order
+                    WHERE id = :id");
+                $dbSaved = $stmt->execute([
+                    ':video_path'        => $videoPath,
+                    ':original_filename' => $originalFilename,
+                    ':mime_type'         => $mimeType,
+                    ':file_size'         => $fileSize,
+                    ':status'            => $status,
+                    ':sort_order'        => $sortOrder,
+                    ':id'                => $id,
+                ]);
+                if ($dbSaved && $stmt->rowCount() === 0) {
+                    $exists = $pdo->prepare("SELECT 1 FROM track_record_videos WHERE id = :id");
+                    $exists->execute([':id' => $id]);
+                    $dbSaved = (bool)$exists->fetchColumn();
+                }
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO track_record_videos
+                    (video_path, original_filename, mime_type, file_size, status, sort_order)
+                    VALUES (:video_path, :original_filename, :mime_type, :file_size, :status, :sort_order)");
+                $dbSaved = $stmt->execute([
+                    ':video_path'        => $videoPath,
+                    ':original_filename' => $originalFilename,
+                    ':mime_type'         => $mimeType,
+                    ':file_size'         => $fileSize,
+                    ':status'            => $status,
+                    ':sort_order'        => $sortOrder,
+                ]);
+                if ($dbSaved) {
+                    $data['id'] = (int)$pdo->lastInsertId();
+                }
+            }
+        } catch (PDOException $e) {
+            error_log("Failed to save track record video to MySQL: " . $e->getMessage());
+            $dbSaved = false;
+        }
+    }
+
+    if ($pdo !== null && !$dbSaved) {
+        return false;
+    }
+    $fileSaved = saveTrackRecordVideoToFallbackFile($data);
+    if ($pdo !== null && !$fileSaved) {
+        error_log('Failed to mirror track record video changes to fallback storage.');
+    }
+    return $pdo !== null ? $dbSaved : $fileSaved;
+}
+
+function deleteTrackRecordVideo($id) {
+    $delId = (int)$id;
+    $existing = getTrackRecordVideoById($delId);
+
+    $pdo = getDbConnection();
+    $dbDeleted = false;
+    if ($pdo !== null) {
+        try {
+            $stmt = $pdo->prepare("DELETE FROM track_record_videos WHERE id = :id");
+            $dbDeleted = $stmt->execute([':id' => $delId]);
+        } catch (PDOException $e) {
+            error_log("Failed to delete track record video from MySQL: " . $e->getMessage());
+        }
+    }
+    if ($pdo !== null && !$dbDeleted) {
+        return false;
+    }
+
+    $fileDeleted = deleteTrackRecordVideoFromFallbackFile($delId);
+    if ($pdo !== null && !$fileDeleted) {
+        error_log('Failed to mirror track record video deletion to fallback storage.');
+    }
+
+    if ($existing && !empty($existing['video_path'])) {
+        deleteTrackRecordVideoFile($existing['video_path']);
+    }
+
+    return $pdo !== null ? $dbDeleted : $fileDeleted;
+}
+
+/**
+ * ============================================================
  * Submissions & Pipeline Management
  * ============================================================
  */
@@ -2467,6 +2836,7 @@ function getAdminDashboardStats() {
         'total_programs' => 0,
         'total_offerings'=> 0,
         'total_partners' => 0,
+        'total_videos'   => 0,
         'total_ideas'    => 0,
         'new_ideas'      => 0,
         'ideas_with_video'=> 0
@@ -2507,6 +2877,10 @@ function getAdminDashboardStats() {
             $partStmt = $pdo->query("SELECT COUNT(*) FROM network_partners");
             $stats['total_partners'] = (int)$partStmt->fetchColumn();
 
+            // Count track record videos
+            $vidStmt = $pdo->query("SELECT COUNT(*) FROM track_record_videos");
+            $stats['total_videos'] = (int)$vidStmt->fetchColumn();
+
             // Count archived idea pitches
             if (function_exists('ensureVisitorIdeasTable')) {
                 ensureVisitorIdeasTable();
@@ -2535,12 +2909,14 @@ function getAdminDashboardStats() {
     $programsFile = __DIR__ . '/../assets/programs_fallback.json';
     $offeringsFile= __DIR__ . '/../assets/offerings_fallback.json';
     $partnersFile = __DIR__ . '/../assets/network_fallback.json';
+    $videosFile   = __DIR__ . '/../assets/track_record_videos_fallback.json';
     $ideasFile    = __DIR__ . '/../assets/ideas_fallback.json';
 
     $submissions = file_exists($fallbackFile) ? (json_decode(@file_get_contents($fallbackFile), true) ?: []) : [];
     $programs = file_exists($programsFile) ? (json_decode(@file_get_contents($programsFile), true) ?: []) : [];
     $offerings = file_exists($offeringsFile) ? (json_decode(@file_get_contents($offeringsFile), true) ?: []) : [];
     $partners = file_exists($partnersFile) ? (json_decode(@file_get_contents($partnersFile), true) ?: []) : [];
+    $videos   = file_exists($videosFile) ? (json_decode(@file_get_contents($videosFile), true) ?: []) : [];
     $ideas    = file_exists($ideasFile) ? (json_decode(@file_get_contents($ideasFile), true) ?: []) : [];
 
     foreach ($submissions as $row) {
@@ -2559,6 +2935,7 @@ function getAdminDashboardStats() {
     $stats['total_programs'] = count($programs) ?: 4;
     $stats['total_offerings'] = count($offerings) ?: 6;
     $stats['total_partners'] = count($partners) ?: 6;
+    $stats['total_videos'] = count($videos);
     $stats['subscribers'] = 148;
 
     $stats['total_ideas'] = count($ideas);

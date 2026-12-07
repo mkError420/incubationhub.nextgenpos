@@ -229,6 +229,23 @@ CREATE TABLE IF NOT EXISTS `visitor_ideas` (
     INDEX `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------
+-- 9. Table: track_record_videos
+-- Stores uploaded videos displayed under The Track Record section
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `track_record_videos` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `video_path` VARCHAR(255) NOT NULL,
+    `original_filename` VARCHAR(255) DEFAULT NULL,
+    `mime_type` VARCHAR(100) DEFAULT 'video/mp4',
+    `file_size` INT UNSIGNED DEFAULT 0,
+    `status` ENUM('Active', 'Draft') DEFAULT 'Active',
+    `sort_order` INT DEFAULT 0,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ============================================================
 -- SEED DATA: Dynamic Site Settings, Programs, and Admin User
 -- ============================================================
