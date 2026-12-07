@@ -145,6 +145,7 @@ Standard cPanel security requires:
 - **Directories**: `755` permissions
 - **Files**: `644` permissions
 - The `assets/` directory must be writable (`755`) so the system can store the fallback buffer if MySQL is ever undergoing maintenance.
+- The `assets/uploads/track_record_videos/` directory must be writable by PHP (`755` with the directory owned by your hosting account) so the Track Record Videos uploader can save files. If uploads fail, check this directory's ownership and permissions in cPanel File Manager.
 
 cPanel sets these permissions automatically upon extraction.
 

@@ -2566,15 +2566,22 @@ function processTrackRecordVideoUpload($fileKey) {
     }
 
     $targetDir = __DIR__ . '/../assets/uploads/track_record_videos/';
-    if (!is_dir($targetDir)) {
-        @mkdir($targetDir, 0777, true);
+    if (!is_dir($targetDir) && !@mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+        error_log('Could not create track record video upload directory: ' . $targetDir);
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Could not create the video upload folder. Check that assets/uploads is writable by PHP.'];
+    }
+
+    if (!is_writable($targetDir)) {
+        error_log('Track record video upload directory is not writable: ' . $targetDir);
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'The video upload folder is not writable. Set assets/uploads/track_record_videos permissions to 755 and ensure it is owned by your hosting account.'];
     }
 
     $safeName = 'track_video_' . time() . '_' . substr(md5(uniqid((string)mt_rand(), true)), 0, 8) . '.' . $ext;
     $targetPath = $targetDir . $safeName;
 
     if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Could not save uploaded video to destination directory.'];
+        error_log('Could not move uploaded track record video to destination: ' . $targetPath);
+        return ['success' => false, 'path' => '', 'original_filename' => '', 'mime_type' => '', 'file_size' => 0, 'error' => 'Could not save the uploaded video. Check that assets/uploads/track_record_videos is writable and that the server has enough disk space.'];
     }
 
     return [
