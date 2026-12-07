@@ -23,6 +23,20 @@ body {
     overflow-x: hidden;
 }
 
+/* Keep secondary public pages on the same Plus Jakarta Sans typography as Home. */
+body.page-index,
+body.page-programs,
+body.page-offerings,
+body.page-networking {
+    font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+}
+
+body.page-programs .font-serif,
+body.page-offerings .font-serif,
+body.page-networking .font-serif {
+    font-family: inherit;
+}
+
 /* Glassmorphism Classes */
 .glass-panel {
     background: rgba(255, 255, 255, 0.85);

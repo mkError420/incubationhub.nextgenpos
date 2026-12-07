@@ -45,7 +45,7 @@ foreach ($activePrograms as $program) {
             <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]">
                 <span class="w-7 h-px bg-[#a98a4a]"></span><?= htmlspecialchars($progBadge) ?>
             </span>
-            <h1 class="mt-4 text-4xl sm:text-5xl font-serif font-bold text-[#18332c] tracking-tight leading-tight">
+            <h1 class="mt-4 text-4xl sm:text-5xl font-bold text-[#18332c] tracking-tight leading-tight">
                 <?= htmlspecialchars($progTitle) ?>
             </h1>
             <p class="mt-5 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
@@ -59,7 +59,7 @@ foreach ($activePrograms as $program) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="max-w-3xl mb-9">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($tracksBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($tracksTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($tracksTitle) ?></h2>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($tracksDesc) ?></p>
         </header>
 
@@ -133,7 +133,7 @@ foreach ($activePrograms as $program) {
                                 <div class="flex items-start gap-3">
                                     <span class="mt-0.5 text-[#81652a]"><i class="fa-solid <?= htmlspecialchars($program['icon'] ?? 'fa-seedling') ?>"></i></span>
                                     <div>
-                                        <h3 class="font-serif font-bold text-[#18332c]"><?= htmlspecialchars($program['title'] ?? '') ?></h3>
+                                        <h3 class="font-bold text-[#18332c]"><?= htmlspecialchars($program['title'] ?? '') ?></h3>
                                         <p class="mt-1 text-xs text-slate-600 leading-relaxed"><?= htmlspecialchars($program['description'] ?? '') ?></p>
                                     </div>
                                 </div>
@@ -209,7 +209,7 @@ foreach ($activePrograms as $program) {
 
         <section id="program-comparison" class="mt-10 border border-[#d8d5ca] bg-[#fbfaf6]" aria-labelledby="program-comparison-title" hidden>
             <div class="px-4 py-3 border-b border-[#d8d5ca]">
-                <h3 id="program-comparison-title" class="font-serif font-bold text-lg text-[#18332c]">Program comparison</h3>
+                <h3 id="program-comparison-title" class="font-bold text-lg text-[#18332c]">Program comparison</h3>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[720px] text-left text-xs">
@@ -225,7 +225,7 @@ foreach ($activePrograms as $program) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="max-w-3xl mb-10">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($curriculumBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($curriculumTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($curriculumTitle) ?></h2>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($curriculumDesc) ?></p>
         </header>
         <div class="grid grid-cols-1 md:grid-cols-4 border-t border-l border-[#d8d5ca]">
@@ -236,7 +236,7 @@ foreach ($activePrograms as $program) {
             ?>
                 <article class="p-6 bg-white border-r border-b border-[#d8d5ca]">
                     <span class="text-xs font-bold uppercase tracking-wider text-[#81652a]"><?= htmlspecialchars($weeks) ?></span>
-                    <h3 class="mt-3 font-serif font-bold text-lg text-[#18332c]"><?= htmlspecialchars($title) ?></h3>
+                    <h3 class="mt-3 font-bold text-lg text-[#18332c]"><?= htmlspecialchars($title) ?></h3>
                     <p class="mt-2 text-sm text-slate-600 leading-relaxed"><?= htmlspecialchars($desc) ?></p>
                 </article>
             <?php endfor; ?>
@@ -248,7 +248,7 @@ foreach ($activePrograms as $program) {
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="mb-8">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($faqBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($faqTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($faqTitle) ?></h2>
         </header>
         <div class="divide-y divide-slate-200 border-y border-slate-200">
             <?php for ($f = 1; $f <= 4; $f++):
@@ -354,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
         heading.appendChild(labelHeading);
         selected.forEach(function (checkbox) {
             const cell = document.createElement('th');
-            cell.className = 'px-4 py-3 font-serif text-sm text-[#18332c]';
+            cell.className = 'px-4 py-3 text-sm text-[#18332c]';
             cell.textContent = checkbox.dataset.title;
             heading.appendChild(cell);
         });

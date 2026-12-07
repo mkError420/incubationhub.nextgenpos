@@ -53,7 +53,7 @@ foreach ($activeOfferings as $offering) {
                 <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]">
                     <span class="w-7 h-px bg-[#a98a4a]"></span><?= htmlspecialchars($offBadge) ?>
                 </span>
-                <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#18332c] tracking-tight leading-[1.08]">
+                <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#18332c] tracking-tight leading-[1.08]">
                     <?= htmlspecialchars($offTitleMain) ?> <span class="text-[#81652a]"><?= htmlspecialchars($offTitleHighlight) ?></span>
                 </h1>
                 <p class="mt-5 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
@@ -83,7 +83,7 @@ foreach ($activeOfferings as $offering) {
                         <div class="flex gap-4 py-4">
                             <span class="w-7 shrink-0 text-xs font-bold text-[#e2c986]">0<?= $index + 1 ?></span>
                             <div>
-                                <h2 class="font-serif font-bold text-lg"><?= htmlspecialchars($stat['number']) ?></h2>
+                                <h2 class="font-bold text-lg"><?= htmlspecialchars($stat['number']) ?></h2>
                                 <p class="mt-1 text-xs text-white/70 leading-relaxed"><?= htmlspecialchars($stat['description']) ?></p>
                             </div>
                         </div>
@@ -98,7 +98,7 @@ foreach ($activeOfferings as $offering) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="max-w-3xl mb-8">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($directoryBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($directoryTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($directoryTitle) ?></h2>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($directoryDesc) ?></p>
         </header>
 
@@ -146,7 +146,7 @@ foreach ($activeOfferings as $offering) {
                                     <span class="text-[10px] text-slate-500 border-l border-[#d8d5ca] pl-2"><?= htmlspecialchars($offering['badge']) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <h3 class="mt-2 font-serif text-xl sm:text-2xl font-bold text-[#18332c]"><?= htmlspecialchars($offering['title'] ?? '') ?></h3>
+                            <h3 class="mt-2 text-xl sm:text-2xl font-bold text-[#18332c]"><?= htmlspecialchars($offering['title'] ?? '') ?></h3>
                             <p class="mt-2 text-sm text-slate-600 leading-relaxed"><?= htmlspecialchars($offering['description'] ?? '') ?></p>
                             <?php if (!empty($features)): ?>
                                 <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-slate-600">
@@ -176,7 +176,7 @@ foreach ($activeOfferings as $offering) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="max-w-3xl mb-8">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars(getSiteSetting('offerings_matrix_badge', 'Tailored For Every Stage')) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars(getSiteSetting('offerings_matrix_title', 'Stakeholder Capability Matrix')) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars(getSiteSetting('offerings_matrix_title', 'Stakeholder Capability Matrix')) ?></h2>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars(getSiteSetting('offerings_matrix_subtitle', '')) ?></p>
         </header>
         <?php if (!empty($matrixRows)): ?>
@@ -221,7 +221,7 @@ foreach ($activeOfferings as $offering) {
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="mb-7">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($faqBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($faqTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($faqTitle) ?></h2>
         </header>
         <div class="divide-y divide-[#e7e4d8] border-y border-[#d8d5ca]">
             <?php for ($f = 1; $f <= 3; $f++):

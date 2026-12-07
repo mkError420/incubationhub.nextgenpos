@@ -97,7 +97,7 @@ if (!isset($pageDescription)) {
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="bg-[#f8fbf8] text-slate-800 antialiased flex flex-col min-h-screen">
+<body class="page-<?= htmlspecialchars($currentPage) ?> bg-[#f8fbf8] text-slate-800 antialiased flex flex-col min-h-screen">
 
 <?php
 $dynBannerBadge = getSiteSetting('hero_banner_badge', 'New Call');

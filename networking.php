@@ -54,7 +54,7 @@ foreach ($activePartners as $partner) {
             <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]">
                 <span class="w-7 h-px bg-[#a98a4a]"></span><?= htmlspecialchars($netBadge) ?>
             </span>
-            <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#18332c] tracking-tight leading-[1.08]">
+            <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#18332c] tracking-tight leading-[1.08]">
                 <?= htmlspecialchars($netTitleMain) ?> <span class="text-[#81652a]"><?= htmlspecialchars($netTitleHighlight) ?></span>
             </h1>
             <p class="mt-5 max-w-3xl text-base sm:text-lg text-slate-600 leading-relaxed"><?= htmlspecialchars($netDesc) ?></p>
@@ -75,7 +75,7 @@ foreach ($activePartners as $partner) {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mt-12 border-t border-[#d8d5ca]">
             <?php foreach ($networkStats as $index => $stat): ?>
                 <div class="py-5 pr-5 border-b sm:border-b-0 sm:border-r border-[#d8d5ca] last:border-r-0">
-                    <span class="text-3xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($stat['number']) ?></span>
+                    <span class="text-3xl font-bold text-[#18332c]"><?= htmlspecialchars($stat['number']) ?></span>
                     <h2 class="mt-1 text-xs font-bold uppercase tracking-wider text-[#81652a]"><?= htmlspecialchars($stat['label']) ?></h2>
                     <p class="mt-1 text-xs text-slate-600"><?= htmlspecialchars($stat['description']) ?></p>
                 </div>
@@ -88,7 +88,7 @@ foreach ($activePartners as $partner) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="max-w-3xl mb-8">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($directoryBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($directoryTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($directoryTitle) ?></h2>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($directoryDesc) ?></p>
         </header>
 
@@ -137,7 +137,7 @@ foreach ($activePartners as $partner) {
                                     <span class="border-l border-[#d8d5ca] pl-2 text-slate-500"><?= htmlspecialchars($partner['badge']) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <h3 class="mt-2 font-serif text-xl font-bold text-[#18332c]"><?= htmlspecialchars($partner['name'] ?? '') ?></h3>
+                            <h3 class="mt-2 text-xl font-bold text-[#18332c]"><?= htmlspecialchars($partner['name'] ?? '') ?></h3>
                             <?php if (!empty($partner['tagline'])): ?>
                                 <p class="mt-1 text-sm font-medium text-slate-600"><?= htmlspecialchars($partner['tagline']) ?></p>
                             <?php endif; ?>
@@ -166,7 +166,7 @@ foreach ($activePartners as $partner) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="max-w-3xl mb-8">
             <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($nodesBadge) ?></span>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($nodesTitle) ?></h2>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-[#18332c]"><?= htmlspecialchars($nodesTitle) ?></h2>
             <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($nodesDesc) ?></p>
         </header>
         <?php if (!empty($networkNodes)): ?>
@@ -176,7 +176,7 @@ foreach ($activePartners as $partner) {
                         <span class="w-10 h-10 inline-flex items-center justify-center bg-[#f7f6f1] text-[#81652a] border border-[#e7e4d8]">
                             <i class="fa-solid <?= htmlspecialchars($node['icon'] ?? 'fa-location-dot') ?>"></i>
                         </span>
-                        <h3 class="mt-4 font-serif text-xl font-bold text-[#18332c]"><?= htmlspecialchars($node['title'] ?? '') ?></h3>
+                        <h3 class="mt-4 text-xl font-bold text-[#18332c]"><?= htmlspecialchars($node['title'] ?? '') ?></h3>
                         <?php if (!empty($node['tagline'])): ?>
                             <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[#81652a]"><?= htmlspecialchars($node['tagline']) ?></p>
                         <?php endif; ?>
@@ -198,7 +198,7 @@ foreach ($activePartners as $partner) {
 <section class="py-14 sm:py-18 bg-[#18332c] text-white">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#e2c986]"><?= htmlspecialchars($ctaBadge) ?></span>
-        <h2 class="mt-3 text-3xl sm:text-4xl font-serif font-bold tracking-tight"><?= htmlspecialchars($ctaTitle) ?></h2>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight"><?= htmlspecialchars($ctaTitle) ?></h2>
         <p class="mt-4 max-w-2xl text-sm sm:text-base text-white/70 leading-relaxed"><?= htmlspecialchars($ctaDesc) ?></p>
         <div class="mt-7 flex flex-wrap gap-3">
             <?php for ($cta = 1; $cta <= 3; $cta++):
