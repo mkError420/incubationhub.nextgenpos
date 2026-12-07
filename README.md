@@ -23,7 +23,7 @@ nextgen-service/
 ├── api/
 │   └── submit.php               # RESTful endpoint handling AJAX POST submissions with CSRF/validation
 ├── index.php                    # Home: Hero, metrics, stakeholder pathways, venture showcases
-├── about.php                    # About Us: Mission, Bangladesh deltaic context, living labs, leadership
+├── about.php                    # About Us: Our work, team, contribution, and programmes
 ├── programs.php                 # Programs & Cohorts: Dynamic accelerator tracks, curriculum, terms
 ├── offerings.php                # Core Offerings: Living testbeds, capital syndicates, off-take, hardware lab
 ├── networking.php               # Networking: Ecosystem partner directory, regional nodes, roundtables
@@ -102,9 +102,9 @@ Copy or symlink the folder into `htdocs` or `www` directory:
   - **Finance & Sustainability** (Acumen Fund, IDCOL Green Financing, Bangladesh Angels).
 
 ### 2. About Us (`about.php`)
-- Detailed overview of Bangladesh as the deltaic testbed for emerging market agriculture.
-- The 4 core bottlenecks addressed: post-harvest loss, supply chain fragmentation, precision sensing, and agri-fintech.
-- 4 strategic pillars and leadership team profiles.
+- Editorial-style introduction and photo collage, followed by our work, team, contribution, and current programmes.
+- Text, section headings, focus areas, and collage photos are editable from **Admin Dashboard → Site Content CMS → About Us**.
+- Team profiles are managed in the same About Us CMS tab, and programme cards stay synchronized with the Programs Manager.
 
 ### 3. Programs (`programs.php`)
 - In-depth program cards for **AgriTech Ignite Accelerator** (Pre-seed), **HarvestScale Growth Cohort** (Series Seed/A), **ClimateSmart Bio-Residency**, and **Women in AgriTech Fellowship**.

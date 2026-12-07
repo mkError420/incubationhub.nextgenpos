@@ -51,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         // About Us Page Content
         'about_hero_badge', 'about_hero_title_main', 'about_hero_title_highlight', 'about_hero_desc',
+        'about_collage_image1_alt', 'about_collage_image2_alt', 'about_collage_image3_alt',
         'about_context_badge', 'about_context_title', 'about_context_p1', 'about_context_p2',
         'about_bottle1_title', 'about_bottle1_desc', 'about_bottle1_icon',
         'about_bottle2_title', 'about_bottle2_desc', 'about_bottle2_icon',
@@ -67,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         'about_pillar3_title', 'about_pillar3_desc', 'about_pillar3_icon',
         'about_pillar4_title', 'about_pillar4_desc', 'about_pillar4_icon',
         'about_team_badge', 'about_team_title', 'about_team_subtitle',
+        'about_programs_badge', 'about_programs_title', 'about_programs_desc',
         'about_leader1_name', 'about_leader1_role', 'about_leader1_initials', 'about_leader1_bio',
         'about_leader2_name', 'about_leader2_role', 'about_leader2_initials', 'about_leader2_bio',
         'about_leader3_name', 'about_leader3_role', 'about_leader3_initials', 'about_leader3_bio',
@@ -78,6 +80,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if (isset($_POST[$f])) {
             $updates[$f] = trim($_POST[$f]);
         }
+    }
+
+    $aboutImagesToDelete = [];
+    $newAboutImageFiles = [];
+    $aboutImageUploadError = false;
+    $aboutImageTypes = [
+        'jpg' => IMAGETYPE_JPEG,
+        'jpeg' => IMAGETYPE_JPEG,
+        'png' => IMAGETYPE_PNG,
+        'webp' => IMAGETYPE_WEBP,
+    ];
+    $aboutUploadDir = __DIR__ . '/../assets/uploads/about/';
+
+    for ($imageIndex = 1; $imageIndex <= 3; $imageIndex++) {
+        $imageKey = "about_collage_image{$imageIndex}";
+        $currentImage = getSiteSetting($imageKey, '');
+        $upload = $_FILES[$imageKey] ?? null;
+
+        if (!empty($_POST["remove_{$imageKey}"])) {
+            $updates[$imageKey] = '';
+            $aboutImagesToDelete[] = $currentImage;
+        }
+
+        if (!is_array($upload)) {
+            continue;
+        }
+
+        $fileError = $upload['error'] ?? null;
+        if ($fileError === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        if (!is_int($fileError) || !is_string($upload['name'] ?? null) || !is_string($upload['tmp_name'] ?? null) || !is_int($upload['size'] ?? null)) {
+            $errorMsg = 'The uploaded About page image data was invalid.';
+            $aboutImageUploadError = true;
+            break;
+        }
+
+        $ext = strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION));
+        $imageInfo = $upload['tmp_name'] !== '' ? @getimagesize($upload['tmp_name']) : false;
+        $isValidImage = isset($aboutImageTypes[$ext])
+            && is_array($imageInfo)
+            && ($imageInfo[2] ?? null) === $aboutImageTypes[$ext];
+
+        if ($fileError !== UPLOAD_ERR_OK) {
+            $errorMsg = 'Could not upload About page image ' . $imageIndex . '. Please try again.';
+            $aboutImageUploadError = true;
+            break;
+        }
+        if (!$isValidImage || $upload['size'] > 5 * 1024 * 1024) {
+            $errorMsg = 'About page images must be valid JPG, PNG, or WebP files up to 5MB.';
+            $aboutImageUploadError = true;
+            break;
+        }
+        if (!is_dir($aboutUploadDir) && !mkdir($aboutUploadDir, 0775, true) && !is_dir($aboutUploadDir)) {
+            $errorMsg = 'Could not create the About page image upload folder.';
+            $aboutImageUploadError = true;
+            break;
+        }
+
+        $safeFileName = 'about_' . $imageIndex . '_' . time() . '_' . substr(md5(uniqid(mt_rand(), true)), 0, 8) . '.' . $ext;
+        $destination = $aboutUploadDir . $safeFileName;
+        if (!move_uploaded_file($upload['tmp_name'], $destination)) {
+            $errorMsg = 'Could not save About page image ' . $imageIndex . '. Please check upload-folder permissions.';
+            $aboutImageUploadError = true;
+            break;
+        }
+
+        $newAboutImageFiles[] = $destination;
+        if ($currentImage !== '') {
+            $aboutImagesToDelete[] = $currentImage;
+        }
+        $updates[$imageKey] = 'assets/uploads/about/' . $safeFileName;
     }
 
     // Process dynamic Stakeholder Capability Matrix rows
@@ -102,8 +176,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $updates['offerings_matrix_json'] = json_encode($cleanMatrixRows, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
-    // Process dynamic Leadership & Advisory Board members with photo upload
-    if (isset($_POST['advisors']) && is_array($_POST['advisors'])) {
+    // Process dynamic team members with photo upload
+    if (!$aboutImageUploadError && isset($_POST['advisors']) && is_array($_POST['advisors'])) {
         $cleanAdvisors = [];
         $targetUploadDir = __DIR__ . '/../assets/uploads/team/';
         if (!is_dir($targetUploadDir)) {
@@ -187,10 +261,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         }
     }
 
-    if (updateSiteSettings($updates)) {
+    if (!$aboutImageUploadError && updateSiteSettings($updates)) {
+        foreach (array_unique($aboutImagesToDelete) as $oldImage) {
+            if (strpos($oldImage, 'assets/uploads/about/') === 0 && strpos($oldImage, '..') === false) {
+                $oldFullPath = __DIR__ . '/../' . $oldImage;
+                if (is_file($oldFullPath) && basename($oldFullPath) !== 'index.html') {
+                    unlink($oldFullPath);
+                }
+            }
+        }
         $successMsg = 'Content across selected pages has been successfully published live!';
     } else {
-        $errorMsg = 'Could not save some settings. Please verify database connectivity.';
+        foreach ($newAboutImageFiles as $newImage) {
+            if (is_file($newImage)) {
+                unlink($newImage);
+            }
+        }
+        if (!$aboutImageUploadError) {
+            $errorMsg = 'Could not save some settings. Please verify database connectivity.';
+        }
     }
 }
 
@@ -894,24 +983,24 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     </div>
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">About Us Page Hero Banner</h2>
-                        <p class="text-[11px] text-slate-500">Banner displayed at the top of about.php.</p>
+                        <p class="text-[11px] text-slate-500">Intro content and photo collage displayed at the top of about.php.</p>
                     </div>
                 </div>
 
                 <div class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Badge Tag</label>
-                        <input type="text" name="about_hero_badge" value="<?= htmlspecialchars($settings['about_hero_badge'] ?? 'Our Mission & Purpose') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
+                        <input type="text" name="about_hero_badge" value="<?= htmlspecialchars($settings['about_hero_badge'] ?? 'About Us') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Main Headline Part 1</label>
-                            <input type="text" name="about_hero_title_main" value="<?= htmlspecialchars($settings['about_hero_title_main'] ?? 'Catalyzing Frontier AgriTech Across') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
+                            <input type="text" name="about_hero_title_main" value="<?= htmlspecialchars($settings['about_hero_title_main'] ?? 'Growing ideas into') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Headline Part 2 (Gradient Highlight)</label>
-                            <input type="text" name="about_hero_title_highlight" value="<?= htmlspecialchars($settings['about_hero_title_highlight'] ?? 'Bangladesh & Emerging Markets') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
+                            <input type="text" name="about_hero_title_highlight" value="<?= htmlspecialchars($settings['about_hero_title_highlight'] ?? 'a stronger food future') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
                         </div>
                     </div>
 
@@ -919,18 +1008,44 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Hero Subtext Description</label>
                         <textarea name="about_hero_desc" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600 leading-relaxed"><?= htmlspecialchars($settings['about_hero_desc'] ?? '') ?></textarea>
                     </div>
+
+                    <div class="pt-4 border-t border-slate-200">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">About Page Photo Collage</h3>
+                        <p class="text-[11px] text-slate-500 mt-1">Upload JPG, PNG, or WebP photos up to 5MB. New uploads replace the current photo.</p>
+                        <div class="grid md:grid-cols-3 gap-4 mt-3">
+                            <?php for ($imageIndex = 1; $imageIndex <= 3; $imageIndex++):
+                                $imageKey = "about_collage_image{$imageIndex}";
+                                $altKey = "{$imageKey}_alt";
+                                $currentImageUrl = !empty($settings[$imageKey]) ? getLogoUrl($settings[$imageKey], true) : '';
+                            ?>
+                                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+                                    <span class="text-[11px] font-bold text-slate-700">Photo <?= $imageIndex ?></span>
+                                    <?php if ($currentImageUrl !== ''): ?>
+                                        <img src="<?= htmlspecialchars($currentImageUrl) ?>" alt="" class="w-full h-28 object-cover rounded-md bg-slate-200">
+                                        <label class="inline-flex items-center text-[10px] text-red-600 cursor-pointer">
+                                            <input type="checkbox" name="remove_<?= htmlspecialchars($imageKey) ?>" value="1" class="mr-1 rounded text-red-600 focus:ring-0">
+                                            Remove current photo
+                                        </label>
+                                    <?php endif; ?>
+                                    <input type="file" name="<?= htmlspecialchars($imageKey) ?>" accept="image/png,image/jpeg,image/webp" class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                                    <label class="block text-[10px] font-semibold text-slate-600">Image description (alt text)</label>
+                                    <input type="text" name="<?= htmlspecialchars($altKey) ?>" value="<?= htmlspecialchars($settings[$altKey] ?? '') ?>" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded text-[11px] text-slate-800">
+                                </div>
+                            <?php endfor; ?>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- 2. The Emerging Market Context Section -->
+            <!-- 2. What We Do -->
             <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
                     <div class="w-8 h-8 rounded-lg bg-agro-50 text-agro-700 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-earth-asia"></i>
                     </div>
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Market Context & Agricultural Sandbox</h2>
-                        <p class="text-[11px] text-slate-500">The deltaic promise description and core agricultural bottlenecks we solve.</p>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">What We Do</h2>
+                        <p class="text-[11px] text-slate-500">The About page overview and four focus areas.</p>
                     </div>
                 </div>
 
@@ -938,11 +1053,11 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Context Badge</label>
-                            <input type="text" name="about_context_badge" value="<?= htmlspecialchars($settings['about_context_badge'] ?? 'The Problem & The Deltaic Promise') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                            <input type="text" name="about_context_badge" value="<?= htmlspecialchars($settings['about_context_badge'] ?? 'What We Do') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Main Heading</label>
-                            <input type="text" name="about_context_title" value="<?= htmlspecialchars($settings['about_context_title'] ?? 'Why Bangladesh is the World’s Most Vital Agricultural Sandbox') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
+                            <input type="text" name="about_context_title" value="<?= htmlspecialchars($settings['about_context_title'] ?? 'Backing the next generation of agricultural innovation') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
                         </div>
                     </div>
 
@@ -957,11 +1072,11 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     </div>
 
                     <div class="pt-2">
-                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">4 Key Bottlenecks We Solve</label>
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Four Focus Areas</label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <?php for ($b = 1; $b <= 4; $b++): ?>
                             <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
-                                <span class="text-[11px] font-bold text-slate-800">Bottleneck #<?= $b ?></span>
+                                <span class="text-[11px] font-bold text-slate-800">Focus Area #<?= $b ?></span>
                                 <div class="grid grid-cols-3 gap-2">
                                     <div class="col-span-2">
                                         <input type="text" name="about_bottle<?= $b ?>_title" value="<?= htmlspecialchars($settings["about_bottle{$b}_title"] ?? '') ?>" placeholder="Title" class="w-full px-2 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
@@ -978,27 +1093,27 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                 </div>
             </div>
 
-            <!-- 3. The NextGen Incubation Flywheel -->
+            <!-- 3. How We Work -->
             <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
                     <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-arrows-spin"></i>
                     </div>
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">The NextGen Incubation Flywheel</h2>
-                        <p class="text-[11px] text-slate-500">The 4-stage operating architecture card on about.php.</p>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">How We Work</h2>
+                        <p class="text-[11px] text-slate-500">Manage the four steps shown on the About page.</p>
                     </div>
                 </div>
 
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Flywheel Badge</label>
-                            <input type="text" name="about_flywheel_badge" value="<?= htmlspecialchars($settings['about_flywheel_badge'] ?? 'Our Operating Architecture') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                            <input type="text" name="about_flywheel_badge" value="<?= htmlspecialchars($settings['about_flywheel_badge'] ?? 'How We Work') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Flywheel Title</label>
-                            <input type="text" name="about_flywheel_title" value="<?= htmlspecialchars($settings['about_flywheel_title'] ?? 'The NextGen Incubation Flywheel') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Section Title</label>
+                            <input type="text" name="about_flywheel_title" value="<?= htmlspecialchars($settings['about_flywheel_title'] ?? 'From local insight to lasting impact') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
                         </div>
                     </div>
 
@@ -1014,38 +1129,38 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                 </div>
             </div>
 
-            <!-- 4. Four Strategic Pillars -->
+            <!-- 4. Our Contribution -->
             <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
                     <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-shapes"></i>
                     </div>
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Four Strategic Pillars</h2>
-                        <p class="text-[11px] text-slate-500">Core foundations that engineer agricultural transformation.</p>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Our Contribution</h2>
+                        <p class="text-[11px] text-slate-500">Four areas of impact highlighted on the About page.</p>
                     </div>
                 </div>
 
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pillars Badge</label>
-                            <input type="text" name="about_pillars_badge" value="<?= htmlspecialchars($settings['about_pillars_badge'] ?? 'Core Foundations') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                            <input type="text" name="about_pillars_badge" value="<?= htmlspecialchars($settings['about_pillars_badge'] ?? 'Our Contribution') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Headline</label>
-                            <input type="text" name="about_pillars_title" value="<?= htmlspecialchars($settings['about_pillars_title'] ?? 'Our Four Strategic Pillars') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
+                            <input type="text" name="about_pillars_title" value="<?= htmlspecialchars($settings['about_pillars_title'] ?? 'Growing a more resilient agricultural future') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Subtitle</label>
-                            <input type="text" name="about_pillars_subtitle" value="<?= htmlspecialchars($settings['about_pillars_subtitle'] ?? 'How we engineer lasting agricultural transformation through discipline and science.') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-700">
+                            <input type="text" name="about_pillars_subtitle" value="<?= htmlspecialchars($settings['about_pillars_subtitle'] ?? 'We focus on the partnerships and practical changes that help agriculture thrive.') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-700">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                         <?php for ($p = 1; $p <= 4; $p++): ?>
                         <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
-                            <span class="text-xs font-bold text-slate-800">Pillar #<?= $p ?></span>
+                            <span class="text-xs font-bold text-slate-800">Contribution #<?= $p ?></span>
                             <div class="grid grid-cols-3 gap-2">
                                 <div class="col-span-2">
                                     <input type="text" name="about_pillar<?= $p ?>_title" value="<?= htmlspecialchars($settings["about_pillar{$p}_title"] ?? '') ?>" placeholder="Title" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
@@ -1061,15 +1176,15 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                 </div>
             </div>
 
-            <!-- 5. Leadership & Advisory Board -->
+            <!-- 5. Meet Our Team -->
             <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
                     <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-users"></i>
                     </div>
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Leadership & Advisory Board</h2>
-                        <p class="text-[11px] text-slate-500">Governance, executive directors, scientists, and advisors on about.php.</p>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Meet Our Team</h2>
+                        <p class="text-[11px] text-slate-500">Manage the people, portraits, and biographies displayed on about.php.</p>
                     </div>
                 </div>
 
@@ -1077,15 +1192,15 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
-                            <input type="text" name="about_team_badge" value="<?= htmlspecialchars($settings['about_team_badge'] ?? 'Governance & Operators') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                            <input type="text" name="about_team_badge" value="<?= htmlspecialchars($settings['about_team_badge'] ?? 'Meet Our Team') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Section Headline</label>
-                            <input type="text" name="about_team_title" value="<?= htmlspecialchars($settings['about_team_title'] ?? 'Leadership & Advisory Board') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
+                            <input type="text" name="about_team_title" value="<?= htmlspecialchars($settings['about_team_title'] ?? 'People growing change together') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Subtitle</label>
-                            <input type="text" name="about_team_subtitle" value="<?= htmlspecialchars($settings['about_team_subtitle'] ?? 'Combining decades of venture capital, ag-science, and rural market scaling.') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-700">
+                            <input type="text" name="about_team_subtitle" value="<?= htmlspecialchars($settings['about_team_subtitle'] ?? 'A team bringing together agricultural knowledge, entrepreneurship, and a commitment to inclusive growth.') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-700">
                         </div>
                     </div>
 
@@ -1175,6 +1290,33 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                             </div>
                         </div>
                         <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Our Programmes -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Our Programmes</h2>
+                        <p class="text-[11px] text-slate-500">Edit this section’s heading here; programme cards are managed in the Programs Manager.</p>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="about_programs_badge" value="<?= htmlspecialchars($settings['about_programs_badge'] ?? 'Our Programmes') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="about_programs_title" value="<?= htmlspecialchars($settings['about_programs_title'] ?? 'Support for every stage of growth') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Description</label>
+                        <textarea name="about_programs_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"><?= htmlspecialchars($settings['about_programs_desc'] ?? 'Explore the programmes that help founders and researchers turn promising ideas into real-world impact.') ?></textarea>
                     </div>
                 </div>
             </div>

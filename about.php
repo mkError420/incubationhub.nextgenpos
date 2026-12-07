@@ -1,219 +1,221 @@
 <?php
 $currentPage = 'about';
 $pageTitle = 'About Us | NextGen Farming Incubation Hub';
-$pageDescription = 'Learn about NextGen Farming Incubation Hub, our mission in Bangladesh, and our commitment to scaling agricultural technology across emerging frontier markets.';
+$pageDescription = 'Learn how NextGen Farming Incubation Hub supports agricultural innovators, strengthens rural economies, and scales climate-smart farming solutions.';
 require_once __DIR__ . '/includes/header.php';
+
+$collageImages = [
+    [
+        'src' => getSiteSetting('about_collage_image1', 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?auto=format&fit=crop&w=1200&q=85'),
+        'alt' => getSiteSetting('about_collage_image1_alt', 'Green agricultural fields and crops'),
+        'layout' => 'row-span-2',
+    ],
+    [
+        'src' => getSiteSetting('about_collage_image2', 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85'),
+        'alt' => getSiteSetting('about_collage_image2_alt', 'Farming landscape in the countryside'),
+        'layout' => '',
+    ],
+    [
+        'src' => getSiteSetting('about_collage_image3', 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=85'),
+        'alt' => getSiteSetting('about_collage_image3_alt', 'People working with fresh produce'),
+        'layout' => '',
+    ],
+];
+$aboutPrograms = getPrograms(true);
 ?>
 
-<!-- Header Hero Banner -->
-<section class="relative bg-gradient-to-b from-agro-50/70 to-white pt-16 pb-20 border-b border-agro-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-agro-100 text-agro-800 border border-agro-200 mb-4">
-                <i class="fa-solid fa-leaf mr-1.5 text-agro-700"></i> <?= htmlspecialchars(getSiteSetting('about_hero_badge', 'Our Mission & Purpose')) ?>
-            </span>
-            <h1 class="text-4xl sm:text-5xl font-extrabold text-agro-950 tracking-tight leading-tight">
-                <?= htmlspecialchars(getSiteSetting('about_hero_title_main', 'Catalyzing Frontier AgriTech Across')) ?> <span class="text-gradient-emerald"><?= htmlspecialchars(getSiteSetting('about_hero_title_highlight', 'Bangladesh & Emerging Markets')) ?></span>
-            </h1>
-            <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-                <?= htmlspecialchars(getSiteSetting('about_hero_desc', 'NextGen Farming Incubation Hub was founded to transform fragmented agricultural value chains into resilient, high-productivity, and venture-fundable economic engines.')) ?>
-            </p>
+<section class="relative overflow-hidden bg-[#f5f8f2]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-agro-700">
+                    <span class="w-8 h-px bg-amber-500"></span>
+                    <?= htmlspecialchars(getSiteSetting('about_hero_badge', 'About Us')) ?>
+                </span>
+                <h1 class="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold text-agro-950 tracking-tight leading-[1.08]">
+                    <?= htmlspecialchars(getSiteSetting('about_hero_title_main', 'Growing ideas into')) ?>
+                    <span class="text-gradient-emerald"><?= htmlspecialchars(getSiteSetting('about_hero_title_highlight', 'a stronger food future')) ?></span>
+                </h1>
+                <p class="mt-6 max-w-xl text-base sm:text-lg text-slate-600 leading-relaxed">
+                    <?= htmlspecialchars(getSiteSetting('about_hero_desc', 'We back the people and ideas making agriculture more productive, resilient, and rewarding for farming communities.')) ?>
+                </p>
+                <a href="#what-we-do" class="inline-flex items-center gap-2 mt-8 px-5 py-3 rounded-full bg-agro-900 text-white text-sm font-bold hover:bg-agro-800 transition">
+                    Discover our work <i class="fa-solid fa-arrow-down text-xs"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 grid-rows-2 gap-3 sm:gap-4 h-[340px] sm:h-[440px] lg:h-[500px]" aria-label="Agriculture and community at work">
+                <?php foreach ($collageImages as $index => $image): ?>
+                    <?php $imageUrl = getLogoUrl($image['src']); ?>
+                    <figure class="<?= $image['layout'] ?> relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-br from-emerald-100 via-agro-100 to-amber-100 shadow-sm">
+                        <?php if ($imageUrl !== ''): ?>
+                            <img src="<?= htmlspecialchars($imageUrl) ?>" alt="<?= htmlspecialchars($image['alt']) ?>" class="absolute inset-0 w-full h-full object-cover <?= $index === 0 ? 'object-center' : '' ?>" loading="<?= $index === 0 ? 'eager' : 'lazy' ?>">
+                        <?php else: ?>
+                            <div class="absolute inset-0 flex items-center justify-center text-agro-700">
+                                <i class="fa-solid fa-seedling text-5xl"></i>
+                            </div>
+                        <?php endif; ?>
+                        <div class="absolute inset-0 bg-gradient-to-t from-agro-950/25 to-transparent"></div>
+                    </figure>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- The Emerging Market Context Section -->
-<section class="py-20 bg-white border-b border-gray-100">
+<section id="what-we-do" class="py-16 sm:py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            <div class="lg:col-span-6 space-y-5">
-                <span class="text-xs font-bold uppercase tracking-wider text-agro-700"><?= htmlspecialchars(getSiteSetting('about_context_badge', 'The Problem & The Deltaic Promise')) ?></span>
-                <h2 class="text-3xl font-extrabold text-slate-900 leading-snug">
-                    <?= htmlspecialchars(getSiteSetting('about_context_title', 'Why Bangladesh is the World’s Most Vital Agricultural Sandbox')) ?>
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+            <div class="lg:col-span-5">
+                <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-agro-700"><?= htmlspecialchars(getSiteSetting('about_context_badge', 'What We Do')) ?></span>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-agro-950 leading-tight">
+                    <?= htmlspecialchars(getSiteSetting('about_context_title', 'Backing the next generation of agricultural innovation')) ?>
                 </h2>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    <?= htmlspecialchars(getSiteSetting('about_context_p1', 'With over 16.5 million smallholder farming families cultivating fertile yet climate-vulnerable alluvial soil, Bangladesh represents both an acute epicenter of climate risk and the ultimate proving ground for scalable AgriTech.')) ?>
-                </p>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    <?= htmlspecialchars(getSiteSetting('about_context_p2', 'Technologies proven in the saline coastal zones of Khulna, the drought-prone barind tracts of Rajshahi, and the vegetable hubs of Bogura possess the immediate resilience needed across South Asia, Southeast Asia, and Sub-Saharan Africa.')) ?>
-                </p>
-
-                <!-- Key Bottlenecks We Solve -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                    <div class="p-4 rounded-2xl bg-agro-50/70 border border-agro-100">
-                        <i class="<?= htmlspecialchars(getSiteSetting('about_bottle1_icon', 'fa-temperature-arrow-down')) ?> text-agro-700 text-xl mb-2"></i>
-                        <h4 class="font-bold text-sm text-slate-900"><?= htmlspecialchars(getSiteSetting('about_bottle1_title', 'Post-Harvest Loss')) ?></h4>
-                        <p class="text-xs text-slate-500 mt-1"><?= htmlspecialchars(getSiteSetting('about_bottle1_desc', 'Mitigating 30-35% perishable crop decay through modular solar micro-cold rooms.')) ?></p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
-                        <i class="<?= htmlspecialchars(getSiteSetting('about_bottle2_icon', 'fa-mobile-screen')) ?> text-amber-700 text-xl mb-2"></i>
-                        <h4 class="font-bold text-sm text-slate-900"><?= htmlspecialchars(getSiteSetting('about_bottle2_title', 'Digital Supply Chains')) ?></h4>
-                        <p class="text-xs text-slate-500 mt-1"><?= htmlspecialchars(getSiteSetting('about_bottle2_desc', 'Disintermediating 5-tier middleman cartels via transparent mobile auction platforms.')) ?></p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100">
-                        <i class="<?= htmlspecialchars(getSiteSetting('about_bottle3_icon', 'fa-satellite-dish')) ?> text-blue-700 text-xl mb-2"></i>
-                        <h4 class="font-bold text-sm text-slate-900"><?= htmlspecialchars(getSiteSetting('about_bottle3_title', 'Precision Agronomy')) ?></h4>
-                        <p class="text-xs text-slate-500 mt-1"><?= htmlspecialchars(getSiteSetting('about_bottle3_desc', 'Affordable IoT sensors & satellite NDVI imagery for targeted nitrogen and water delivery.')) ?></p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-                        <i class="<?= htmlspecialchars(getSiteSetting('about_bottle4_icon', 'fa-credit-card')) ?> text-emerald-700 text-xl mb-2"></i>
-                        <h4 class="font-bold text-sm text-slate-900"><?= htmlspecialchars(getSiteSetting('about_bottle4_title', 'Agri-Fintech & Credit')) ?></h4>
-                        <p class="text-xs text-slate-500 mt-1"><?= htmlspecialchars(getSiteSetting('about_bottle4_desc', 'Alternative algorithmic credit scoring unlocking working capital for unbanked tenant farmers.')) ?></p>
-                    </div>
-                </div>
-
             </div>
-
-            <div class="lg:col-span-6">
-                <!-- Visual Infographic Block -->
-                <div class="bg-gradient-to-br from-agro-900 via-agro-950 to-slate-900 rounded-3xl p-8 sm:p-10 text-white shadow-2xl relative overflow-hidden">
-                    <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-emerald-500/10 rounded-full blur-2xl"></div>
-                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest block mb-2"><?= htmlspecialchars(getSiteSetting('about_flywheel_badge', 'Our Operating Architecture')) ?></span>
-                    <h3 class="text-2xl font-black mb-6"><?= htmlspecialchars(getSiteSetting('about_flywheel_title', 'The NextGen Incubation Flywheel')) ?></h3>
-
-                    <div class="space-y-6 relative z-10">
-                        
-                        <div class="flex items-start space-x-4">
-                            <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center font-bold text-sm shrink-0">1</span>
-                            <div>
-                                <h4 class="font-bold text-sm text-white"><?= htmlspecialchars(getSiteSetting('about_flywheel1_title', 'Grassroots Scouting & Problem Discovery')) ?></h4>
-                                <p class="text-xs text-emerald-100/70 mt-0.5"><?= htmlspecialchars(getSiteSetting('about_flywheel1_desc', 'We work with agricultural universities and rural extension officers to identify pain-points directly from farm gates.')) ?></p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start space-x-4">
-                            <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center font-bold text-sm shrink-0">2</span>
-                            <div>
-                                <h4 class="font-bold text-sm text-white"><?= htmlspecialchars(getSiteSetting('about_flywheel2_title', 'Living Farmland Validation')) ?></h4>
-                                <p class="text-xs text-emerald-100/70 mt-0.5"><?= htmlspecialchars(getSiteSetting('about_flywheel2_desc', 'Startups test prototypes on our 150+ hectares of living testbeds before scaling commercially.')) ?></p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start space-x-4">
-                            <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center font-bold text-sm shrink-0">3</span>
-                            <div>
-                                <h4 class="font-bold text-sm text-white"><?= htmlspecialchars(getSiteSetting('about_flywheel3_title', 'Blended Capital Syndication')) ?></h4>
-                                <p class="text-xs text-emerald-100/70 mt-0.5"><?= htmlspecialchars(getSiteSetting('about_flywheel3_desc', 'We pair philanthropic grant de-risking with commercial equity from angel syndicates and venture funds.')) ?></p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start space-x-4">
-                            <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center font-bold text-sm shrink-0">4</span>
-                            <div>
-                                <h4 class="font-bold text-sm text-white"><?= htmlspecialchars(getSiteSetting('about_flywheel4_title', 'Cross-Border Market Expansion')) ?></h4>
-                                <p class="text-xs text-emerald-100/70 mt-0.5"><?= htmlspecialchars(getSiteSetting('about_flywheel4_desc', 'Validated ventures receive commercial bridge advisory to expand across India, Nepal, Kenya, and Vietnam.')) ?></p>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
+            <div class="lg:col-span-7 space-y-4 text-sm sm:text-base leading-relaxed text-slate-600">
+                <p><?= htmlspecialchars(getSiteSetting('about_context_p1', 'We connect founders, researchers, farmers, investors, and industry partners to turn practical agricultural ideas into solutions that can grow.')) ?></p>
+                <p><?= htmlspecialchars(getSiteSetting('about_context_p2', 'From field testing and technical guidance to market access and investment readiness, our support helps promising ventures respond to the needs of farming communities across Bangladesh and beyond.')) ?></p>
             </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- Strategic Pillars Section -->
-<section id="pillars" class="py-20 bg-[#f8fafc] border-b border-gray-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-agro-700"><?= htmlspecialchars(getSiteSetting('about_pillars_badge', 'Core Foundations')) ?></span>
-            <h2 class="text-3xl font-extrabold text-slate-900 mt-1"><?= htmlspecialchars(getSiteSetting('about_pillars_title', 'Our Four Strategic Pillars')) ?></h2>
-            <p class="mt-2 text-sm sm:text-base text-slate-500"><?= htmlspecialchars(getSiteSetting('about_pillars_subtitle', 'How we engineer lasting agricultural transformation through discipline and science.')) ?></p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm card-gradient-hover">
-                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-4">
-                    <i class="<?= htmlspecialchars(getSiteSetting('about_pillar1_icon', 'fa-dna')) ?>"></i>
-                </div>
-                <h3 class="font-bold text-base text-slate-900 mb-2"><?= htmlspecialchars(getSiteSetting('about_pillar1_title', 'Deep-Tech & Agronomy Fusion')) ?></h3>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    <?= htmlspecialchars(getSiteSetting('about_pillar1_desc', 'Fusing computational modeling, soil chemistry, and drone-based multispectral sensing with traditional agronomic practices.')) ?>
-                </p>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm card-gradient-hover">
-                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl mb-4">
-                    <i class="<?= htmlspecialchars(getSiteSetting('about_pillar2_icon', 'fa-sack-dollar')) ?>"></i>
-                </div>
-                <h3 class="font-bold text-base text-slate-900 mb-2"><?= htmlspecialchars(getSiteSetting('about_pillar2_title', 'Catalytic Blended Finance')) ?></h3>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    <?= htmlspecialchars(getSiteSetting('about_pillar2_desc', 'Structuring non-dilutive innovation grants alongside equity venture capital to de-risk high-capex hardware and biotech ventures.')) ?>
-                </p>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm card-gradient-hover">
-                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center text-xl mb-4">
-                    <i class="<?= htmlspecialchars(getSiteSetting('about_pillar3_icon', 'fa-wheat-awn-circle-exclamation')) ?>"></i>
-                </div>
-                <h3 class="font-bold text-base text-slate-900 mb-2"><?= htmlspecialchars(getSiteSetting('about_pillar3_title', 'Empirical Farmland Testbeds')) ?></h3>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    <?= htmlspecialchars(getSiteSetting('about_pillar3_desc', 'Real-world trials conducted side-by-side with commercial farmer cooperatives across diverse climatic micro-zones.')) ?>
-                </p>
-            </div>
-
-            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm card-gradient-hover">
-                <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl mb-4">
-                    <i class="<?= htmlspecialchars(getSiteSetting('about_pillar4_icon', 'fa-globe')) ?>"></i>
-                </div>
-                <h3 class="font-bold text-base text-slate-900 mb-2"><?= htmlspecialchars(getSiteSetting('about_pillar4_title', 'South-South Knowledge Exchange')) ?></h3>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    <?= htmlspecialchars(getSiteSetting('about_pillar4_desc', 'Facilitating technology and policy linkages between South Asia, the Mekong Delta, and East African agricultural corridors.')) ?>
-                </p>
-            </div>
-
-        </div>
-
-    </div>
-</section>
-
-<!-- Leadership & Advisory Board -->
-<section class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-2xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-agro-700"><?= htmlspecialchars(getSiteSetting('about_team_badge', 'Governance & Operators')) ?></span>
-            <h2 class="text-3xl font-extrabold text-slate-900 mt-1"><?= htmlspecialchars(getSiteSetting('about_team_title', 'Leadership & Advisory Board')) ?></h2>
-            <p class="mt-2 text-sm text-slate-500"><?= htmlspecialchars(getSiteSetting('about_team_subtitle', 'Combining decades of venture capital, ag-science, and rural market scaling.')) ?></p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <?php 
-            $advisors = getAboutAdvisors();
-            $colors = [
-                'from-agro-700 to-agro-900 text-white',
-                'from-amber-600 to-amber-800 text-white',
-                'from-blue-600 to-blue-800 text-white',
-                'from-purple-600 to-purple-800 text-white',
-                'from-emerald-600 to-emerald-800 text-white',
-                'from-rose-600 to-rose-800 text-white',
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-11">
+            <?php
+            $focusColors = [
+                'bg-emerald-50 text-emerald-800 border-emerald-100',
+                'bg-amber-50 text-amber-800 border-amber-100',
+                'bg-sky-50 text-sky-800 border-sky-100',
+                'bg-lime-50 text-lime-800 border-lime-100',
             ];
-            foreach ($advisors as $i => $adv): 
-                $color = !empty($adv['color']) ? $adv['color'] : $colors[$i % count($colors)];
-                $initials = !empty($adv['initials']) ? $adv['initials'] : strtoupper(substr($adv['name'] ?? 'AD', 0, 2));
-                $hasImage = !empty($adv['image']) && file_exists(__DIR__ . '/' . $adv['image']);
+            for ($focus = 1; $focus <= 4; $focus++):
             ?>
-            <div class="text-center group">
-                <?php if ($hasImage): ?>
-                    <div class="w-32 h-32 mx-auto rounded-3xl overflow-hidden shadow-lg mb-4 group-hover:scale-105 transition border-2 border-agro-100 bg-slate-100">
-                        <img src="<?= htmlspecialchars($adv['image']) ?>" alt="<?= htmlspecialchars($adv['name'] ?? '') ?>" class="w-full h-full object-cover">
+                <article class="group h-full p-5 sm:p-6 rounded-2xl border border-slate-200 bg-white hover:-translate-y-1 hover:shadow-lg transition duration-200">
+                    <div class="w-11 h-11 flex items-center justify-center rounded-xl <?= $focusColors[$focus - 1] ?> border text-lg">
+                        <i class="fa-solid <?= htmlspecialchars(getSiteSetting("about_bottle{$focus}_icon", 'fa-seedling')) ?>"></i>
                     </div>
-                <?php else: ?>
-                    <div class="w-32 h-32 mx-auto rounded-3xl bg-gradient-to-br <?= htmlspecialchars($color) ?> flex items-center justify-center text-3xl font-bold shadow-lg mb-4 group-hover:scale-105 transition">
-                        <?= htmlspecialchars($initials) ?>
+                    <h3 class="mt-5 text-base font-extrabold text-agro-950"><?= htmlspecialchars(getSiteSetting("about_bottle{$focus}_title", 'Building stronger food systems')) ?></h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600"><?= htmlspecialchars(getSiteSetting("about_bottle{$focus}_desc", 'Practical support helps innovators test and grow solutions that matter to farmers.')) ?></p>
+                </article>
+            <?php endfor; ?>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 sm:py-20 bg-[#f5f8f2]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+            <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-agro-700"><?= htmlspecialchars(getSiteSetting('about_flywheel_badge', 'How We Work')) ?></span>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-agro-950"><?= htmlspecialchars(getSiteSetting('about_flywheel_title', 'From local insight to lasting impact')) ?></h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-0 border-y border-agro-200">
+            <?php for ($step = 1; $step <= 4; $step++): ?>
+                <article class="relative py-6 sm:px-5 lg:px-6 border-b sm:border-b-0 sm:border-r last:border-0 border-agro-200">
+                    <span class="text-sm font-extrabold tracking-widest text-amber-600">0<?= $step ?></span>
+                    <h3 class="mt-3 text-base font-extrabold text-agro-950"><?= htmlspecialchars(getSiteSetting("about_flywheel{$step}_title", 'Build, test, and grow')) ?></h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600"><?= htmlspecialchars(getSiteSetting("about_flywheel{$step}_desc", 'We bring the right people and practical expertise together to move good ideas forward.')) ?></p>
+                </article>
+            <?php endfor; ?>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 sm:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-11">
+            <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-agro-700"><?= htmlspecialchars(getSiteSetting('about_team_badge', 'Meet Our Team')) ?></span>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-agro-950"><?= htmlspecialchars(getSiteSetting('about_team_title', 'People growing change together')) ?></h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars(getSiteSetting('about_team_subtitle', 'A team bringing together agricultural knowledge, entrepreneurship, and a commitment to inclusive growth.')) ?></p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <?php
+            $advisors = getAboutAdvisors();
+            foreach ($advisors as $advisor):
+                $imagePath = trim($advisor['image'] ?? '');
+                $hasImage = $imagePath !== '' && file_exists(__DIR__ . '/' . $imagePath);
+                $initials = $advisor['initials'] ?? strtoupper(substr($advisor['name'] ?? 'NG', 0, 2));
+            ?>
+                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white group">
+                    <div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-agro-100 via-emerald-50 to-amber-100">
+                        <?php if ($hasImage): ?>
+                            <img src="<?= htmlspecialchars(getLogoUrl($imagePath)) ?>" alt="<?= htmlspecialchars($advisor['name'] ?? '') ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy">
+                        <?php else: ?>
+                            <div class="w-full h-full flex items-center justify-center text-4xl font-extrabold text-agro-800"><?= htmlspecialchars($initials) ?></div>
+                        <?php endif; ?>
                     </div>
-                <?php endif; ?>
-                <h3 class="font-bold text-base text-slate-900"><?= htmlspecialchars($adv['name'] ?? '') ?></h3>
-                <span class="text-xs text-agro-700 font-semibold block"><?= htmlspecialchars($adv['role'] ?? '') ?></span>
-                <p class="text-xs text-slate-500 mt-2"><?= htmlspecialchars($adv['bio'] ?? '') ?></p>
-            </div>
+                    <div class="p-5">
+                        <h3 class="text-base font-extrabold text-agro-950"><?= htmlspecialchars($advisor['name'] ?? '') ?></h3>
+                        <p class="mt-1 text-xs font-bold uppercase tracking-wide text-emerald-700"><?= htmlspecialchars($advisor['role'] ?? '') ?></p>
+                        <?php if (!empty($advisor['bio'])): ?>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-600"><?= htmlspecialchars($advisor['bio']) ?></p>
+                        <?php endif; ?>
+                    </div>
+                </article>
             <?php endforeach; ?>
         </div>
+    </div>
+</section>
 
+<section class="py-16 sm:py-20 bg-agro-950 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+            <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-300"><?= htmlspecialchars(getSiteSetting('about_pillars_badge', 'Our Contribution')) ?></span>
+            <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight"><?= htmlspecialchars(getSiteSetting('about_pillars_title', 'Growing a more resilient agricultural future')) ?></h2>
+            <p class="mt-3 text-sm sm:text-base text-emerald-50/75 leading-relaxed"><?= htmlspecialchars(getSiteSetting('about_pillars_subtitle', 'We focus on the partnerships and practical changes that help agriculture thrive.')) ?></p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <?php for ($pillar = 1; $pillar <= 4; $pillar++): ?>
+                <article class="p-5 sm:p-6 rounded-2xl bg-white/5 border border-white/10">
+                    <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-amber-400 text-agro-950 text-lg">
+                        <i class="fa-solid <?= htmlspecialchars(getSiteSetting("about_pillar{$pillar}_icon", 'fa-seedling')) ?>"></i>
+                    </span>
+                    <h3 class="mt-5 text-base font-extrabold"><?= htmlspecialchars(getSiteSetting("about_pillar{$pillar}_title", 'Inclusive innovation')) ?></h3>
+                    <p class="mt-2 text-sm leading-relaxed text-emerald-50/75"><?= htmlspecialchars(getSiteSetting("about_pillar{$pillar}_desc", 'Working across sectors to help practical ideas create lasting benefits.')) ?></p>
+                </article>
+            <?php endfor; ?>
+        </div>
+    </div>
+</section>
+
+<section class="py-16 sm:py-20 bg-[#f8faf8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+            <div class="max-w-2xl">
+                <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-agro-700"><?= htmlspecialchars(getSiteSetting('about_programs_badge', 'Our Programmes')) ?></span>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-agro-950"><?= htmlspecialchars(getSiteSetting('about_programs_title', 'Support for every stage of growth')) ?></h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars(getSiteSetting('about_programs_desc', 'Explore the programmes that help founders and researchers turn promising ideas into real-world impact.')) ?></p>
+            </div>
+            <a href="programs.php" class="inline-flex items-center gap-2 shrink-0 text-sm font-bold text-agro-800 hover:text-amber-700 transition">
+                All programmes <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <?php if (!empty($aboutPrograms)): ?>
+            <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
+                <?php foreach ($aboutPrograms as $program): ?>
+                    <article class="flex flex-col rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-lg transition">
+                        <div class="min-h-36 p-6 bg-gradient-to-br from-agro-900 via-agro-800 to-emerald-700 text-white relative overflow-hidden">
+                            <div class="absolute -right-7 -bottom-12 w-36 h-36 rounded-full border-[18px] border-white/10"></div>
+                            <span class="relative z-10 inline-flex w-11 h-11 items-center justify-center rounded-xl bg-amber-400 text-agro-950 text-lg">
+                                <i class="fa-solid <?= htmlspecialchars($program['icon'] ?? 'fa-seedling') ?>"></i>
+                            </span>
+                            <?php if (!empty($program['stage_tag'])): ?>
+                                <p class="relative z-10 mt-5 text-[10px] font-bold uppercase tracking-wider text-emerald-100"><?= htmlspecialchars($program['stage_tag']) ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <div class="flex flex-1 flex-col p-5">
+                            <h3 class="text-lg font-extrabold leading-snug text-agro-950"><?= htmlspecialchars($program['title'] ?? '') ?></h3>
+                            <p class="mt-3 text-sm leading-relaxed text-slate-600"><?= htmlspecialchars($program['description'] ?? '') ?></p>
+                            <a href="programs.php" class="mt-auto pt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-agro-800 hover:text-amber-700 transition">
+                                Learn more <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <p class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Programme details are being updated. Please visit the programmes page soon.</p>
+        <?php endif; ?>
     </div>
 </section>
 
