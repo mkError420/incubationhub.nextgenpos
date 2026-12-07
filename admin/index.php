@@ -47,11 +47,8 @@ renderAdminHeader('dashboard', 'Dashboard Overview', 'Dashboard Overview');
         <p class="text-xs text-slate-500 mt-0.5">Welcome back, <?= htmlspecialchars(getCurrentAdmin()['full_name']) ?> • System operational</p>
     </div>
     <div class="flex flex-wrap gap-2 text-xs">
-        <a href="landing.php" class="inline-flex items-center px-3.5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold rounded-lg shadow-sm transition">
-            <i class="fa-solid fa-pager mr-1.5"></i> Landing Page
-        </a>
         <a href="ideas.php" class="inline-flex items-center px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg shadow-sm transition">
-            <i class="fa-solid fa-lightbulb mr-1.5"></i> Visitor Ideas (<?= $stats['new_ideas'] ?? 0 ?> New)
+            <i class="fa-solid fa-lightbulb mr-1.5"></i> Idea Archive (<?= $stats['new_ideas'] ?? 0 ?> New)
         </a>
         <a href="content.php" class="inline-flex items-center px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg shadow-sm transition">
             <i class="fa-solid fa-pen-to-square mr-1.5"></i> Edit Site Content
@@ -144,10 +141,10 @@ renderAdminHeader('dashboard', 'Dashboard Overview', 'Dashboard Overview');
         </div>
     </a>
 
-    <!-- KPI 6: Visitor Ideas (Gate Intakes) -->
+    <!-- KPI 6: Archived Idea Pitches -->
     <a href="ideas.php" class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:border-amber-400 transition flex items-center justify-between group">
         <div>
-            <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">Visitor Ideas</span>
+            <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">Idea Archive</span>
             <span class="text-2xl font-extrabold text-slate-900 mt-1 block"><?= $stats['total_ideas'] ?? 0 ?></span>
             <span class="text-[11px] text-amber-600 font-semibold mt-0.5 block flex items-center">
                 <i class="fa-solid fa-lightbulb mr-1"></i> <?= $stats['new_ideas'] ?? 0 ?> New Pitches
@@ -203,7 +200,7 @@ renderAdminHeader('dashboard', 'Dashboard Overview', 'Dashboard Overview');
     </a>
 </div>
 
-<!-- Recent Visitor Idea Pitches (Gate Submissions) Section -->
+<!-- Recent Archived Idea Pitches -->
 <div class="bg-white rounded-xl border border-amber-200/80 shadow-sm overflow-hidden mb-8">
     <div class="px-5 py-4 bg-gradient-to-r from-amber-50/70 via-white to-emerald-50/50 border-b border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center space-x-3">
@@ -212,10 +209,10 @@ renderAdminHeader('dashboard', 'Dashboard Overview', 'Dashboard Overview');
             </div>
             <div>
                 <div class="flex items-center space-x-2">
-                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Visitor Idea Pitches (Landing Gate Intakes)</h2>
-                    <span class="text-[10px] bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase tracking-wide">Live Intake</span>
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Recent Archived Idea Pitches</h2>
+                    <span class="text-[10px] bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase tracking-wide">Archive</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Applications and 5-minute video pitches captured before visitors enter the website.</p>
+                <p class="text-[11px] text-slate-500">Review previously submitted ideas and pitch videos.</p>
             </div>
         </div>
         <div class="flex items-center space-x-2">
@@ -243,7 +240,7 @@ renderAdminHeader('dashboard', 'Dashboard Overview', 'Dashboard Overview');
                 <?php if (empty($recentIdeas)): ?>
                     <tr>
                         <td colspan="7" class="px-4 py-8 text-center text-slate-400">
-                            No visitor ideas submitted yet. Visit <a href="../landing.php" target="_blank" class="text-emerald-600 underline font-semibold">landing.php</a> to test the intake form.
+                            No archived idea pitches are available.
                         </td>
                     </tr>
                 <?php else: ?>

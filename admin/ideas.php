@@ -1,6 +1,6 @@
 <?php
 /**
- * NextGen Farming Incubation Hub - Visitor Idea Pitches & Video Intake Console
+ * NextGen Farming Incubation Hub - Legacy Idea Pitch Archive
  */
 
 require_once __DIR__ . '/auth.php';
@@ -15,7 +15,7 @@ $search = trim($_GET['search'] ?? '');
 if (isset($_GET['action']) && $_GET['action'] === 'export_csv') {
     $rows = getVisitorIdeas(1000, null, $search ?: null, $categoryFilter ?: null);
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename=nextgen_visitor_ideas_' . date('Y-m-d') . '.csv');
+    header('Content-Disposition: attachment; filename=nextgen_idea_archive_' . date('Y-m-d') . '.csv');
     
     $output = fopen('php://output', 'w');
     fputcsv($output, ['ID', 'Category Track', 'Full Name', 'WhatsApp Phone', 'Email', 'Education', 'Local Address', 'Idea Description', 'Status', 'Date', 'Admin Notes']);
@@ -127,7 +127,7 @@ $ideas = array_filter($allIdeas, function ($item) use ($statusFilter, $categoryF
     return true;
 });
 
-renderAdminHeader('ideas', 'Visitor Idea Pitches & Video Intake', 'Visitor Ideas');
+renderAdminHeader('ideas', 'Idea Pitch Archive', 'Idea Archive');
 ?>
 
 <div class="max-w-7xl">
@@ -137,7 +137,7 @@ renderAdminHeader('ideas', 'Visitor Idea Pitches & Video Intake', 'Visitor Ideas
         <div class="mb-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs flex items-center justify-between shadow-sm">
             <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
-                <span class="font-bold">Visitor idea status & evaluation notes updated successfully!</span>
+                <span class="font-bold">Idea status & evaluation notes updated successfully!</span>
             </div>
             <button type="button" class="alert-close-btn text-emerald-700 hover:text-emerald-950">
                 <i class="fa-solid fa-xmark text-sm"></i>
@@ -162,23 +162,20 @@ renderAdminHeader('ideas', 'Visitor Idea Pitches & Video Intake', 'Visitor Ideas
         <div>
             <div class="flex items-center space-x-2">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                    <i class="fa-solid fa-lock-open mr-1 text-amber-600"></i> Gate Submissions
+                    <i class="fa-solid fa-box-archive mr-1 text-amber-600"></i> Archived submissions
                 </span>
                 <span class="text-xs text-slate-400">•</span>
                 <span class="text-xs text-slate-500 font-semibold"><?= count($ideas) ?> displaying</span>
             </div>
-            <h1 class="text-xl font-bold text-slate-900 tracking-tight mt-1">Visitor Idea Pitches & Video Intake</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight mt-1">Idea Pitch Archive</h1>
             <p class="text-xs text-slate-500 mt-0.5">
-                Every visitor must submit their profile, idea description, and optional 5-minute video before entering the website.
+                Review and manage idea pitches submitted through the former intake page.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
             <a href="ideas.php?action=export_csv<?= $statusFilter ? '&status=' . urlencode($statusFilter) : '' ?><?= $categoryFilter ? '&category=' . urlencode($categoryFilter) : '' ?><?= $hasVideoFilter !== null ? '&has_video=' . ($hasVideoFilter ? '1' : '0') : '' ?><?= !empty($search) ? '&search=' . urlencode($search) : '' ?>" class="inline-flex items-center px-3.5 py-2 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-lg shadow-sm transition">
                 <i class="fa-solid fa-file-csv mr-1.5 text-emerald-400"></i> Export to CSV
-            </a>
-            <a href="../landing.php" target="_blank" class="inline-flex items-center px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1.5 text-slate-500"></i> View Landing Page
             </a>
         </div>
     </div>
@@ -204,7 +201,7 @@ renderAdminHeader('ideas', 'Visitor Idea Pitches & Video Intake', 'Visitor Ideas
         <a href="<?= buildIdeaUrl(['status' => null, 'has_video' => null]) ?>" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-slate-300 transition">
             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Submissions</span>
             <span class="text-2xl font-extrabold text-slate-900 mt-1 block"><?= $totalIdeasCount ?></span>
-            <span class="text-[11px] text-slate-500 font-semibold mt-0.5 block">All Gate Intakes</span>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5 block">Archived Intakes</span>
         </a>
 
         <a href="<?= buildIdeaUrl(['status' => 'New', 'has_video' => null]) ?>" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-amber-400 transition">
@@ -327,7 +324,7 @@ renderAdminHeader('ideas', 'Visitor Idea Pitches & Video Intake', 'Visitor Ideas
                         <tr>
                             <td colspan="7" class="px-6 py-12 text-center text-slate-400">
                                 <i class="fa-solid fa-lightbulb text-4xl mb-3 text-slate-300 block"></i>
-                                No visitor idea submissions found under current criteria.
+                                No archived idea pitches found under current criteria.
                             </td>
                         </tr>
                     <?php else: ?>
@@ -555,7 +552,7 @@ renderAdminHeader('ideas', 'Visitor Idea Pitches & Video Intake', 'Visitor Ideas
             <div>
                 <div class="flex items-center space-x-2">
                     <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 uppercase tracking-wide">
-                        Visitor Idea Intake Details
+                        Archived Idea Details
                     </span>
                     <span id="detail-modal-category-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wide"></span>
                 </div>

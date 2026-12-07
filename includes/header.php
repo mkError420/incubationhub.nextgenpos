@@ -2,19 +2,10 @@
 /**
  * NextGen Farming Incubation Hub - Shared Header Component
  */
-if (session_status() === PHP_SESSION_NONE) {
-    @session_start();
-}
 require_once __DIR__ . '/db.php';
 
 if (!isset($currentPage)) {
     $currentPage = basename($_SERVER['PHP_SELF'], '.php');
-}
-
-// Gate Enforcement: If visitor has not submitted the landing page idea form,
-// redirect to landing.php first
-if ($currentPage !== 'landing') {
-    requireVisitorAccess();
 }
 
 if (!isset($pageTitle)) {
@@ -32,7 +23,7 @@ if (!isset($pageDescription)) {
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <meta name="description" content="<?= htmlspecialchars($pageDescription) ?>">
     <meta name="keywords" content="NextGen Farming, Incubation Hub, Bangladesh AgriTech, Emerging Markets, Agriculture Accelerator, Seed Venture Capital, Agronomy Mentorship">
-    <meta name="theme-color" content="#0d5f3a">
+    <meta name="theme-color" content="#07536a">
 
     <!-- OpenGraph / Social Sharing -->
     <meta property="og:type" content="website">
@@ -53,21 +44,43 @@ if (!isset($pageDescription)) {
                 extend: {
                     colors: {
                         agro: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            200: '#bbf7d0',
-                            300: '#86efac',
-                            400: '#4ade80',
-                            500: '#22c55e',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            800: '#0d5f3a', // Brand Dark Green
-                            900: '#083e25',
-                            950: '#032314',
+                            50: '#edf8f7',
+                            100: '#d9efed',
+                            200: '#b8e3df',
+                            300: '#8fd3ce',
+                            400: '#65c0bb',
+                            500: '#36a59f',
+                            600: '#198781',
+                            700: '#086b79',
+                            800: '#07536a',
+                            900: '#06465c',
+                            950: '#03364a',
+                        },
+                        emerald: {
+                            50: '#eff8f2',
+                            100: '#dcefe1',
+                            200: '#c2e2cd',
+                            300: '#a5d4b7',
+                            400: '#83c6a2',
+                            500: '#66b992',
+                            600: '#4e9f7d',
+                            700: '#3b8067',
+                            800: '#285f50',
+                            900: '#1d493f',
+                            950: '#12372f',
                         },
                         amber: {
-                            500: '#f59e0b',
-                            600: '#d97706',
+                            50: '#fffbea',
+                            100: '#fff4bd',
+                            200: '#ffea85',
+                            300: '#ffdf4d',
+                            400: '#f7d83b',
+                            500: '#e8c62c',
+                            600: '#c49e1c',
+                            700: '#967318',
+                            800: '#705617',
+                            900: '#5d4718',
+                            950: '#36280b',
                         }
                     },
                     fontFamily: {
@@ -84,27 +97,7 @@ if (!isset($pageDescription)) {
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="bg-[#fbfdfc] text-slate-800 antialiased flex flex-col min-h-screen">
-
-<?php if (isset($_GET['unlocked'])): ?>
-    <!-- Welcome Unlock Toast Notification -->
-    <div id="unlock-toast" class="bg-gradient-to-r from-emerald-800 via-agro-800 to-emerald-900 text-white px-4 py-3 shadow-lg border-b border-emerald-500/40 relative z-50">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center space-x-3 text-xs sm:text-sm">
-                <span class="w-8 h-8 rounded-full bg-emerald-500 text-agro-950 flex items-center justify-center font-bold shrink-0">
-                    <i class="fa-solid fa-circle-check text-base"></i>
-                </span>
-                <div>
-                    <span class="font-extrabold text-amber-300">Welcome to NextGen Farming Incubation Hub!</span>
-                    <span class="block text-emerald-100 text-[11px] sm:text-xs">Your idea and profile have been securely received. Full website access is now active, and our incubation committee will contact you on WhatsApp.</span>
-                </div>
-            </div>
-            <button type="button" onclick="document.getElementById('unlock-toast').remove()" class="text-emerald-200 hover:text-white p-1 ml-4 text-sm">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-    </div>
-<?php endif; ?>
+<body class="bg-[#f8fbf8] text-slate-800 antialiased flex flex-col min-h-screen">
 
 <?php
 $dynBannerBadge = getSiteSetting('hero_banner_badge', 'New Call');
@@ -112,7 +105,7 @@ $dynBannerText  = getSiteSetting('hero_banner_text', 'Applications Open for Agri
 $dynBannerLink  = getSiteSetting('hero_banner_link', 'contact.php?category=Entrepreneur');
 ?>
     <!-- Top Announcement Strip -->
-    <div class="bg-gradient-to-r from-agro-950 via-agro-800 to-agro-900 text-white text-xs sm:text-sm py-2 px-4 text-center border-b border-agro-700/40 relative z-50">
+    <div class="site-announcement bg-gradient-to-r from-agro-950 via-agro-800 to-agro-900 text-white text-xs sm:text-sm py-2 px-4 text-center border-b border-agro-700/40 relative z-50">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <div class="hidden md:flex items-center space-x-4 text-emerald-300">
                 <span><i class="fa-solid fa-location-dot mr-1 text-emerald-400"></i> Dhaka • Global Emerging Markets</span>
@@ -125,8 +118,8 @@ $dynBannerLink  = getSiteSetting('hero_banner_link', 'contact.php?category=Entre
                 <a href="<?= htmlspecialchars($dynBannerLink) ?>" class="underline font-semibold hover:text-amber-400 transition ml-2">Apply Now &rarr;</a>
             </div>
             <div class="hidden lg:flex items-center space-x-4 text-xs">
-                <a href="landing.php" class="text-emerald-300 hover:text-white transition flex items-center">
-                    <i class="fa-solid fa-lightbulb mr-1 text-amber-400"></i> Pitch an Idea
+                <a href="contact.php?category=Entrepreneur" class="text-emerald-300 hover:text-white transition flex items-center">
+                    <i class="fa-solid fa-lightbulb mr-1 text-amber-400"></i> Apply Now
                 </a>
                 <span class="text-slate-600">|</span>
                 <a href="admin/index.php" class="text-amber-400 hover:text-amber-300 font-bold transition flex items-center">
@@ -137,7 +130,7 @@ $dynBannerLink  = getSiteSetting('hero_banner_link', 'contact.php?category=Entre
     </div>
 
     <!-- Main Navigation Bar -->
-    <header id="main-navbar" class="sticky top-0 z-40 transition-all duration-300 bg-white/95 backdrop-blur-md border-b border-gray-100 py-3.5">
+    <header id="main-navbar" class="site-navbar sticky top-0 z-40 transition-all duration-300 bg-white/95 backdrop-blur-md border-b border-gray-100 py-3.5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between">
                 

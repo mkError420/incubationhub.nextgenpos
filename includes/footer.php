@@ -4,7 +4,7 @@
  */
 ?>
     <!-- Global CTA Banner Section -->
-    <section class="relative bg-gradient-to-br from-agro-950 via-agro-900 to-agro-800 text-white py-16 px-4 overflow-hidden mt-auto">
+    <section class="global-cta-band relative bg-gradient-to-br from-agro-950 via-agro-900 to-agro-800 text-white py-16 px-4 overflow-hidden mt-auto">
         <div class="absolute inset-0 bg-agro-pattern opacity-10"></div>
         <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="max-w-7xl mx-auto relative z-10 text-center">
@@ -29,7 +29,7 @@
     </section>
 
     <!-- Main Footer -->
-    <footer class="bg-slate-950 text-slate-300 pt-16 pb-12 border-t border-slate-800">
+    <footer class="site-footer bg-slate-950 text-slate-300 pt-16 pb-12 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-slate-800">
                 

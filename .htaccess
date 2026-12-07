@@ -46,6 +46,10 @@ AddCharset UTF-8 .html .css .js .json .xml
     RewriteEngine On
     RewriteBase /
 
+    # Redirect retired landing-page URLs to the public homepage.
+    RewriteRule ^landing(?:\.php)?/?$ index.php [R=301,L]
+    RewriteRule ^admin/landing(?:\.php)?/?$ admin/index.php [R=301,L]
+
     # Block access to hidden files/directories (starting with dot)
     RewriteRule (^\.|/\.) - [F]
 

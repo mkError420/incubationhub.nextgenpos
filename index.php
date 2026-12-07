@@ -1,27 +1,49 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    @session_start();
-}
-require_once __DIR__ . '/includes/db.php';
-
-// If visitor has not submitted the form, directly open the landing page
-if (!isVisitorUnlocked()) {
-    require_once __DIR__ . '/landing.php';
-    exit;
-}
-
 $currentPage = 'index';
 $pageTitle = 'NextGen Farming Incubation Hub | Connecting Ecosystem Builders in Bangladesh & Emerging Markets';
 $pageDescription = 'NextGen Farming Incubation Hub connects entrepreneurs, investors, support organisations, and mentors to accelerate agricultural innovation in Bangladesh and emerging markets.';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
+<section class="home-hero">
+    <div class="home-hero-inner">
+        <div class="home-hero-copy">
+            <span class="home-eyebrow"><span></span><?= htmlspecialchars(getSiteSetting('hero_tagline', 'AgriTech Innovation & Venture Studio')) ?></span>
+            <h1>
+                <?= htmlspecialchars(getSiteSetting('hero_title_main', 'Growing ideas.')) ?><br>
+                <span><?= htmlspecialchars(getSiteSetting('hero_title_highlight', 'Growing impact.')) ?></span>
+            </h1>
+            <p class="home-hero-lead"><?= htmlspecialchars(getSiteSetting('hero_subtitle', 'Connecting Entrepreneur Ecosystem builders in Bangladesh and Emerging Markets.')) ?></p>
+            <p class="home-hero-description"><?= htmlspecialchars(getSiteSetting('hero_description', 'We nurture transformative agricultural startups, unlock catalytic capital, and connect cross-border knowledge to build resilient, high-yield, and climate-adaptive food systems.')) ?></p>
+            <div class="home-hero-actions">
+                <a class="home-button home-button-primary" href="contact.php?category=Entrepreneur">Join the ecosystem <i class="fa-solid fa-arrow-right"></i></a>
+                <a class="home-button home-button-secondary" href="about.php">Discover our work</a>
+            </div>
+            <div class="home-hero-note"><i class="fa-solid fa-location-dot"></i> Rooted in Bangladesh. Connected across emerging markets.</div>
+        </div>
+        <div class="home-hero-image-wrap">
+            <img class="home-hero-image" src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?auto=format&fit=crop&w=1400&q=85" alt="Lush green farmland in Bangladesh" fetchpriority="high">
+            <div class="home-image-caption"><span class="home-caption-mark"><i class="fa-solid fa-seedling"></i></span><span><strong>Ideas to impact</strong><small>Building a stronger food future, together.</small></span></div>
+            <span class="home-image-sun" aria-hidden="true"></span>
+        </div>
+    </div>
+</section>
+
+<section class="home-impact-strip" aria-label="Our focus">
+    <div class="home-impact-inner">
+        <span class="home-impact-label">A stronger ecosystem, from the ground up</span>
+        <span><i class="fa-solid fa-lightbulb"></i> Founder support</span>
+        <span><i class="fa-solid fa-flask"></i> Research & innovation</span>
+        <span><i class="fa-solid fa-handshake"></i> Partnerships & capital</span>
+    </div>
+</section>
+
 <!-- ============================================================
      HERO SECTION
      Title: NextGen Farming Incubation Hub
      Subtitle: Connecting Entrepreneur Ecosystem builders in Bangladesh and Emerging Markets.
      ============================================================ -->
-<section class="relative hero-gradient pt-16 pb-20 lg:pt-24 lg:pb-32 overflow-hidden border-b border-agro-100">
+<section class="legacy-home-hero relative hero-gradient pt-16 pb-20 lg:pt-24 lg:pb-32 overflow-hidden border-b border-agro-100">
     <!-- Background Decor Elements -->
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden">
         <div class="absolute -top-24 -left-20 w-96 h-96 bg-emerald-300/20 rounded-full blur-3xl"></div>
