@@ -222,6 +222,20 @@ $(document).ready(function () {
         updateCategoryUI('Entrepreneur');
     }
 
+    const programParam = urlParams.get('program');
+    if (programParam) {
+        const $interestSelect = $('#sub_interest');
+        if ($interestSelect.length) {
+            const hasProgramOption = $interestSelect.find('option').toArray().some(function (option) {
+                return option.value === programParam;
+            });
+            if (!hasProgramOption) {
+                $interestSelect.append($('<option></option>').val(programParam).text(programParam));
+            }
+            $interestSelect.val(programParam);
+        }
+    }
+
     // -------------------------------------------------------------
     // 7. Toast Notification Helper
     // -------------------------------------------------------------

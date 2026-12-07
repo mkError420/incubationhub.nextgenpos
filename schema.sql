@@ -54,6 +54,11 @@ CREATE TABLE IF NOT EXISTS `programs` (
     `funding_text` VARCHAR(150) NOT NULL,
     `field_access` VARCHAR(150) DEFAULT NULL,
     `description` TEXT NOT NULL,
+    `eligibility` TEXT DEFAULT NULL,
+    `benefits` TEXT DEFAULT NULL,
+    `application_steps` TEXT DEFAULT NULL,
+    `intake_date` DATE DEFAULT NULL,
+    `deadline` DATE DEFAULT NULL,
     `icon` VARCHAR(50) DEFAULT 'fa-seedling',
     `badge_status` VARCHAR(50) DEFAULT 'Applications Open',
     `status` ENUM('Active', 'Draft', 'Closed') DEFAULT 'Active',
@@ -62,6 +67,57 @@ CREATE TABLE IF NOT EXISTS `programs` (
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX `idx_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Upgrade existing programs tables before inserting records with the new fields.
+SET @program_column_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'programs' AND COLUMN_NAME = 'eligibility') = 0,
+    'ALTER TABLE `programs` ADD COLUMN `eligibility` TEXT DEFAULT NULL',
+    'SELECT 1'
+);
+PREPARE program_column_stmt FROM @program_column_sql;
+EXECUTE program_column_stmt;
+DEALLOCATE PREPARE program_column_stmt;
+
+SET @program_column_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'programs' AND COLUMN_NAME = 'benefits') = 0,
+    'ALTER TABLE `programs` ADD COLUMN `benefits` TEXT DEFAULT NULL',
+    'SELECT 1'
+);
+PREPARE program_column_stmt FROM @program_column_sql;
+EXECUTE program_column_stmt;
+DEALLOCATE PREPARE program_column_stmt;
+
+SET @program_column_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'programs' AND COLUMN_NAME = 'application_steps') = 0,
+    'ALTER TABLE `programs` ADD COLUMN `application_steps` TEXT DEFAULT NULL',
+    'SELECT 1'
+);
+PREPARE program_column_stmt FROM @program_column_sql;
+EXECUTE program_column_stmt;
+DEALLOCATE PREPARE program_column_stmt;
+
+SET @program_column_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'programs' AND COLUMN_NAME = 'intake_date') = 0,
+    'ALTER TABLE `programs` ADD COLUMN `intake_date` DATE DEFAULT NULL',
+    'SELECT 1'
+);
+PREPARE program_column_stmt FROM @program_column_sql;
+EXECUTE program_column_stmt;
+DEALLOCATE PREPARE program_column_stmt;
+
+SET @program_column_sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'programs' AND COLUMN_NAME = 'deadline') = 0,
+    'ALTER TABLE `programs` ADD COLUMN `deadline` DATE DEFAULT NULL',
+    'SELECT 1'
+);
+PREPARE program_column_stmt FROM @program_column_sql;
+EXECUTE program_column_stmt;
+DEALLOCATE PREPARE program_column_stmt;
 
 -- ------------------------------------------------------------
 -- 4. Table: hub_submissions
@@ -221,12 +277,37 @@ INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`, `l
 ('programs_badge', 'Structured Incubation Tracks', 'programs', 'Programs Page Badge', 'text'),
 ('programs_title', 'Programs & Founder Residencies', 'programs', 'Programs Page Title', 'text'),
 ('programs_desc', 'From early lab prototypes to multi-district commercial scale, our specialized tracks provide catalytic risk capital, empirical farmland living labs, and global venture guidance.', 'programs', 'Programs Page Subtext', 'textarea'),
+('programs_tracks_badge', 'Explore Our Cohorts', 'programs', 'Program Directory Badge', 'text'),
+('programs_tracks_title', 'Find the right track for your next step', 'programs', 'Program Directory Title', 'text'),
+('programs_tracks_desc', 'Search, filter, and compare our active programs. Expand any track to review eligibility, benefits, and application steps.', 'programs', 'Program Directory Description', 'textarea'),
+('programs_curriculum_badge', 'The Programme Journey', 'programs', 'Curriculum Section Badge', 'text'),
+('programs_curriculum_title', 'A practical path from insight to impact', 'programs', 'Curriculum Section Title', 'text'),
+('programs_curriculum_desc', 'Each cohort combines customer discovery, field validation, commercial planning, and a clear next step for growth.', 'programs', 'Curriculum Section Description', 'textarea'),
+('programs_faq_badge', 'Need to Know', 'programs', 'FAQ Section Badge', 'text'),
+('programs_faq_title', 'Frequently Asked Questions', 'programs', 'FAQ Section Title', 'text'),
 
 -- Core Offerings Content
 ('offerings_badge', 'Venture Studio & Technical Infrastructure', 'offerings', 'Offerings Page Badge', 'text'),
 ('offerings_title_main', 'Full-Stack Capabilities Built for', 'offerings', 'Offerings Main Title', 'text'),
 ('offerings_title_highlight', 'Agricultural Transformation', 'offerings', 'Offerings Title Highlight', 'text'),
 ('offerings_desc', 'Generalist tech accelerators cannot solve the physical complexities of biology, volatile weather, rural logistics, and fragmented middleman chains. NextGen Farming Hub provides purpose-built technical, empirical, and commercial infrastructure tailored for emerging deltaic markets.', 'offerings', 'Offerings Subtext', 'textarea'),
+('offerings_hero_primary_text', 'Explore the infrastructure', 'offerings', 'Primary Hero Button Text', 'text'),
+('offerings_hero_primary_url', 'contact.php?category=Entrepreneur', 'offerings', 'Primary Hero Button Link', 'text'),
+('offerings_hero_secondary_text', 'Compare capabilities', 'offerings', 'Secondary Hero Button Text', 'text'),
+('offerings_hero_secondary_url', '#matrix', 'offerings', 'Secondary Hero Button Link', 'text'),
+('offerings_stats_label', 'Hub Infrastructure', 'offerings', 'Infrastructure Box Label', 'text'),
+('offerings_stats_status', 'Available by application', 'offerings', 'Infrastructure Status Label', 'text'),
+('offering_stat1_num', '500+ Farmland Acres', 'offerings', 'Farmland Metric', 'text'),
+('offering_stat1_desc', 'Active living labs in Bogura, Khulna & Rajshahi.', 'offerings', 'Farmland Metric Description', 'textarea'),
+('offering_stat2_num', '48+ Off-Take Channels', 'offerings', 'Procurement Metric', 'text'),
+('offering_stat2_desc', 'Direct procurement bridges with leading agribusinesses.', 'offerings', 'Procurement Metric Description', 'textarea'),
+('offering_stat3_num', '$28.5M+ Syndicated Capital', 'offerings', 'Capital Metric', 'text'),
+('offering_stat3_desc', 'Pre-seed, angel syndicate & international VC co-investment.', 'offerings', 'Capital Metric Description', 'textarea'),
+('offering_stat4_num', '14-Day Regulatory Sandbox', 'offerings', 'Regulatory Metric', 'text'),
+('offering_stat4_desc', 'Streamlined DAE, seed certification, and bio-input clearance.', 'offerings', 'Regulatory Metric Description', 'textarea'),
+('offerings_directory_badge', 'Capabilities & Services', 'offerings', 'Directory Badge', 'text'),
+('offerings_directory_title', 'Ways to work with the hub', 'offerings', 'Directory Title', 'text'),
+('offerings_directory_desc', 'Explore the practical resources, expertise, and partnerships available to support agricultural ventures.', 'offerings', 'Directory Description', 'textarea'),
 ('offerings_matrix_badge', 'Tailored For Every Stage', 'offerings', 'Matrix Badge Tag', 'text'),
 ('offerings_matrix_title', 'Stakeholder Capability Matrix', 'offerings', 'Matrix Main Headline', 'text'),
 ('offerings_matrix_subtitle', 'How founders, research spin-offs, corporate partners, and institutional investors engage with NextGen Farming Hub’s core infrastructure.', 'offerings', 'Matrix Subtitle Description', 'textarea'),
@@ -241,12 +322,46 @@ INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`, `l
 ('offering_faq2_a', 'Upon cohort admission or technical review approval, teams can begin sensor deployment and soil baseline sampling within 10 to 14 business days across our Bogura or Rajshahi living field stations.', 'offerings', 'Offering FAQ 2 Answer', 'textarea'),
 ('offering_faq3_q', 'Can overseas/international AgriTech startups access NextGen Farming Hub offerings?', 'offerings', 'Offering FAQ 3 Question', 'text'),
 ('offering_faq3_a', 'Yes! International ventures looking to localize agronomic technologies into Bangladesh, South Asia, or frontier deltaic environments are welcomed through our Cross-Border Landing Track, which includes regulatory clearance, local pilot facilitation, and corporate introductions.', 'offerings', 'Offering FAQ 3 Answer', 'textarea'),
+('offerings_faq_badge', 'Questions & Answers', 'offerings', 'FAQ Badge', 'text'),
+('offerings_faq_title', 'Offerings and infrastructure FAQs', 'offerings', 'FAQ Title', 'text'),
 
 -- Networking Content
 ('networking_badge', 'Connecting Entrepreneur Ecosystem Builders', 'networking', 'Networking Page Badge', 'text'),
 ('networking_title_main', 'A Connected Web of', 'networking', 'Networking Main Title', 'text'),
 ('networking_title_highlight', 'Founders, Investors & Scientists', 'networking', 'Networking Title Highlight', 'text'),
 ('networking_desc', 'Agriculture cannot be transformed in isolation. NextGen Farming Incubation Hub weaves together Bangladesh’s rural innovators, leading agronomy universities, regional venture syndicates, and global emerging market networks.', 'networking', 'Networking Subtext', 'textarea'),
+('networking_hero_primary_text', 'Join the ecosystem', 'networking', 'Primary Hero Button Text', 'text'),
+('networking_hero_primary_url', 'contact.php', 'networking', 'Primary Hero Button Link', 'text'),
+('networking_hero_secondary_text', 'Explore regional nodes', 'networking', 'Secondary Hero Button Text', 'text'),
+('networking_hero_secondary_url', '#nodes', 'networking', 'Secondary Hero Button Link', 'text'),
+('network_stat1_num', '5,200+', 'networking', 'Network Members Metric', 'text'),
+('network_stat1_label', 'Network Members', 'networking', 'Network Members Label', 'text'),
+('network_stat1_desc', 'Across all 64 agricultural districts', 'networking', 'Network Members Description', 'textarea'),
+('network_stat2_num', '128+', 'networking', 'Ventures Accelerated Metric', 'text'),
+('network_stat2_label', 'Ventures Accelerated', 'networking', 'Ventures Accelerated Label', 'text'),
+('network_stat2_desc', 'High-impact AgriTech solutions', 'networking', 'Ventures Accelerated Description', 'textarea'),
+('network_stat3_num', '48+', 'networking', 'Institutional Partners Metric', 'text'),
+('network_stat3_label', 'Institutional Partners', 'networking', 'Institutional Partners Label', 'text'),
+('network_stat3_desc', 'Universities, corporates & donors', 'networking', 'Institutional Partners Description', 'textarea'),
+('network_stat4_num', '18', 'networking', 'Global Corridors Metric', 'text'),
+('network_stat4_label', 'Global Corridors', 'networking', 'Global Corridors Label', 'text'),
+('network_stat4_desc', 'South Asia, Netherlands & Africa', 'networking', 'Global Corridors Description', 'textarea'),
+('networking_directory_badge', 'Ecosystem Directory', 'networking', 'Directory Badge', 'text'),
+('networking_directory_title', 'People and partners in our ecosystem', 'networking', 'Directory Title', 'text'),
+('networking_directory_desc', 'Explore the founders, investors, research institutions, and industry partners building a stronger agricultural economy.', 'networking', 'Directory Description', 'textarea'),
+('networking_nodes_badge', 'Where We Work', 'networking', 'Regional Nodes Badge', 'text'),
+('networking_nodes_title', 'Regional living nodes and field stations', 'networking', 'Regional Nodes Title', 'text'),
+('networking_nodes_desc', 'Our network connects local teams and partners across distinct agricultural regions and research corridors.', 'networking', 'Regional Nodes Description', 'textarea'),
+('networking_cta_badge', 'A Growing Network', 'networking', 'Closing Call to Action Badge', 'text'),
+('networking_cta_title', 'Connect with the NextGen ecosystem', 'networking', 'Closing Call to Action Title', 'text'),
+('networking_cta_desc', 'Founders, investors, researchers, and industry partners can find a clear route to collaborate with the hub.', 'networking', 'Closing Call to Action Description', 'textarea'),
+('networking_cta1_text', 'Apply as a startup', 'networking', 'CTA Link 1 Text', 'text'),
+('networking_cta1_url', 'contact.php?category=Entrepreneur', 'networking', 'CTA Link 1 URL', 'text'),
+('networking_cta2_text', 'Co-invest with the syndicate', 'networking', 'CTA Link 2 Text', 'text'),
+('networking_cta2_url', 'contact.php?category=Investor', 'networking', 'CTA Link 2 URL', 'text'),
+('networking_cta3_text', 'Explore a partnership', 'networking', 'CTA Link 3 Text', 'text'),
+('networking_cta3_url', 'contact.php?category=Support%20Organisation', 'networking', 'CTA Link 3 URL', 'text'),
+('network_nodes_json', '', 'networking', 'Regional Nodes Data', 'textarea'),
 
 -- About Us Page Content
 ('about_hero_badge', 'About Us', 'about', 'About Page Badge', 'text'),
@@ -326,12 +441,12 @@ ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`);
 
 -- Dynamic Accelerator Programs
 INSERT INTO `programs` 
-(`title`, `stage_tag`, `duration`, `funding_text`, `field_access`, `description`, `icon`, `badge_status`, `status`, `sort_order`) 
+(`title`, `stage_tag`, `duration`, `funding_text`, `field_access`, `description`, `eligibility`, `benefits`, `application_steps`, `intake_date`, `deadline`, `icon`, `badge_status`, `status`, `sort_order`)
 VALUES
-('AgriTech Ignite Accelerator', 'Pre-Seed Stage • 16-Week Structured Sprint', '16 Weeks (Hybrid: Dhaka & Field Labs)', '$35,000 – $50,000 Pre-Seed SAFE', 'Guaranteed Farmland Pilot in Bogura', 'Designed for early-stage founders with an MVP, prototype, or validated proof-of-concept. Focuses on field experimentation, smallholder user feedback, unit economics, and initial institutional capital readiness.', 'fa-seedling', 'Applications Open', 'Active', 1),
-('HarvestScale Growth Program', 'Seed to Series A • 6-Month Scale Sprint', '6 Months Bespoke Advisory', 'Up to $250,000 Co-Investment Syndicate', 'Direct PRAN, ACI, BRAC Integration', 'Engineered for startups with proven product-market fit and commercial revenue. Focuses on multi-district distribution scaling, corporate off-take contracts, supply-chain automation, and international venture capital syndication.', 'fa-chart-line', 'Rolling Review', 'Active', 2),
-('ClimateSmart Bio-Residency', 'Deep-Tech Science • 12-Month Academic & Lab Residency', '12 Months Residency', 'Research Commercialization Grant', 'BAU Genomics & Wageningen Peer Support', 'Translating frontier agronomy breakthroughs (saline-tolerant genetics, mycorrhizal bio-fertilizers, and microbial pest management) from university research labs into commercially viable startup spin-offs.', 'fa-dna', 'Selective Cohort', 'Active', 3),
-('Women in AgriTech Fellowship', 'Inclusion & Leadership • 6-Month Catalytic Track', '6-Month Leadership Track', '$15,000 Equity-Free Innovation Grant', 'Direct Linkage to 50+ Women Co-ops', 'Empowering female founders, agribusiness operators, and rural cooperative organizers. Features dedicated non-dilutive catalytic grants, executive female mentor matching, and distributor network onboarding.', 'fa-venus', 'Grant Funded', 'Active', 4)
+('AgriTech Ignite Accelerator', 'Pre-Seed Stage • 16-Week Structured Sprint', '16 Weeks (Hybrid: Dhaka & Field Labs)', '$35,000 – $50,000 Pre-Seed SAFE', 'Guaranteed Farmland Pilot in Bogura', 'Designed for early-stage founders with an MVP, prototype, or validated proof-of-concept. Focuses on field experimentation, smallholder user feedback, unit economics, and initial institutional capital readiness.', 'Early-stage teams with an MVP, prototype, or validated proof of concept in agriculture or food systems.', 'Field experimentation, farmer feedback, venture-building support, and catalytic pre-seed funding consideration.', 'Submit an application through the contact form.\nShortlisted teams are invited to an interview.\nSelected founders receive cohort and pilot details.', NULL, NULL, 'fa-seedling', 'Applications Open', 'Active', 1),
+('HarvestScale Growth Program', 'Seed to Series A • 6-Month Scale Sprint', '6 Months Bespoke Advisory', 'Up to $250,000 Co-Investment Syndicate', 'Direct PRAN, ACI, BRAC Integration', 'Engineered for startups with proven product-market fit and commercial revenue. Focuses on multi-district distribution scaling, corporate off-take contracts, supply-chain automation, and international venture capital syndication.', 'Agricultural ventures with proven product-market fit and active commercial revenue.', 'Growth advisory, multi-district distribution planning, corporate introductions, and co-investment consideration.', 'Submit a company profile and growth priorities.\nThe team reviews commercial traction and scale readiness.\nSelected ventures are invited to a partner discussion.', NULL, NULL, 'fa-chart-line', 'Rolling Review', 'Active', 2),
+('ClimateSmart Bio-Residency', 'Deep-Tech Science • 12-Month Academic & Lab Residency', '12 Months Residency', 'Research Commercialization Grant', 'BAU Genomics & Wageningen Peer Support', 'Translating frontier agronomy breakthroughs (saline-tolerant genetics, mycorrhizal bio-fertilizers, and microbial pest management) from university research labs into commercially viable startup spin-offs.', 'Research teams and science-led founders with an agricultural technology ready for validation or commercialization.', 'Research commercialization guidance, technical mentorship, and access to academic and field-testing partners.', 'Submit a research or venture summary.\nThe team reviews technical readiness and commercialization potential.\nShortlisted applicants discuss a tailored residency plan.', NULL, NULL, 'fa-dna', 'Selective Cohort', 'Active', 3),
+('Women in AgriTech Fellowship', 'Inclusion & Leadership • 6-Month Catalytic Track', '6-Month Leadership Track', '$15,000 Equity-Free Innovation Grant', 'Direct Linkage to 50+ Women Co-ops', 'Empowering female founders, agribusiness operators, and rural cooperative organizers. Features dedicated non-dilutive catalytic grants, executive female mentor matching, and distributor network onboarding.', 'Women founders, agribusiness leaders, and rural cooperative organizers building agriculture-related ventures.', 'Leadership mentorship, founder support, grant consideration, and connections to women-led cooperatives.', 'Submit a founder profile and venture summary.\nThe team reviews the application and inclusion impact.\nShortlisted applicants are invited to a conversation.', NULL, NULL, 'fa-venus', 'Grant Funded', 'Active', 4)
 ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
 
 -- Dynamic Core Offerings
@@ -366,5 +481,9 @@ VALUES
 ('Farhana Rahman', 'f.rahman@bengalventures.vc', '+880 1819-876543', 'Bengal Delta Capital', 'Investor', 'Syndicate Deal Flow', 'https://bengalventures.vc', 'Interested in joining your angel syndicate and co-investing in Series Seed AgriTech ventures with strong rural distribution and climate resilience models.', 'Shortlisted', NOW() - INTERVAL 1 DAY),
 ('Dr. Michael Jansen', 'm.jansen@agroinnovate-nl.org', '+31 20 555 0192', 'Wageningen Agro Partners', 'Support Organisation', 'Institutional Partnership', 'https://agroinnovate-nl.org', 'We are looking to collaborate with NextGen Farming Incubation Hub to deploy Dutch greenhouse precision tech trials across Mymensingh horticulture clusters.', 'Contacted', NOW() - INTERVAL 5 HOUR),
 ('Prof. A. S. M. Kamal', 'asm.kamal@bau.edu.bd', '+880 1911-223344', 'Bangladesh Agricultural University', 'Mentor', 'Ag-Bio Mentor Residency', 'https://bau.edu.bd/faculty/kamal', 'Offering 20+ years of domain expertise in drought-resistant seed genomics and organic bio-fertilizer scaling to mentor early-stage cohort founders.', 'New', NOW() - INTERVAL 30 MINUTE);
+
+INSERT INTO `site_settings` (`setting_key`, `setting_value`, `setting_group`, `label`, `field_type`)
+VALUES ('default_content_seeded', '1', 'system', 'Initial content seeded', 'text')
+ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`);
 
 

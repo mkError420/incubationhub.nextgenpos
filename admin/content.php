@@ -24,6 +24,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         // Programs Page Content
         'programs_badge', 'programs_title', 'programs_desc',
+        'programs_tracks_badge', 'programs_tracks_title', 'programs_tracks_desc',
+        'programs_curriculum_badge', 'programs_curriculum_title', 'programs_curriculum_desc',
+        'programs_faq_badge', 'programs_faq_title',
         'curriculum_phase1_weeks', 'curriculum_phase1_title', 'curriculum_phase1_desc',
         'curriculum_phase2_weeks', 'curriculum_phase2_title', 'curriculum_phase2_desc',
         'curriculum_phase3_weeks', 'curriculum_phase3_title', 'curriculum_phase3_desc',
@@ -32,6 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         // Core Offerings Page Content
         'offerings_badge', 'offerings_title_main', 'offerings_title_highlight', 'offerings_desc',
+        'offerings_hero_primary_text', 'offerings_hero_primary_url',
+        'offerings_hero_secondary_text', 'offerings_hero_secondary_url',
+        'offerings_stats_label', 'offerings_stats_status',
+        'offerings_directory_badge', 'offerings_directory_title', 'offerings_directory_desc',
         'offering_stat1_num', 'offering_stat1_desc',
         'offering_stat2_num', 'offering_stat2_desc',
         'offering_stat3_num', 'offering_stat3_desc',
@@ -41,9 +48,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         'offering_faq1_q', 'offering_faq1_a',
         'offering_faq2_q', 'offering_faq2_a',
         'offering_faq3_q', 'offering_faq3_a',
+        'offerings_faq_badge', 'offerings_faq_title',
 
         // Networking Page Content
         'networking_badge', 'networking_title_main', 'networking_title_highlight', 'networking_desc',
+        'networking_hero_primary_text', 'networking_hero_primary_url',
+        'networking_hero_secondary_text', 'networking_hero_secondary_url',
+        'networking_directory_badge', 'networking_directory_title', 'networking_directory_desc',
+        'networking_nodes_badge', 'networking_nodes_title', 'networking_nodes_desc',
+        'networking_cta_badge', 'networking_cta_title', 'networking_cta_desc',
+        'networking_cta1_text', 'networking_cta1_url',
+        'networking_cta2_text', 'networking_cta2_url',
+        'networking_cta3_text', 'networking_cta3_url',
+        'network_nodes_json',
         'network_stat1_num', 'network_stat1_label', 'network_stat1_desc',
         'network_stat2_num', 'network_stat2_label', 'network_stat2_desc',
         'network_stat3_num', 'network_stat3_label', 'network_stat3_desc',
@@ -152,6 +169,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $aboutImagesToDelete[] = $currentImage;
         }
         $updates[$imageKey] = 'assets/uploads/about/' . $safeFileName;
+    }
+
+    // Process editable regional network nodes
+    if (isset($_POST['network_nodes_present'])) {
+        $cleanNetworkNodes = [];
+        if (isset($_POST['network_nodes']) && is_array($_POST['network_nodes'])) {
+            foreach ($_POST['network_nodes'] as $node) {
+                if (!is_array($node)) continue;
+                $title = trim($node['title'] ?? '');
+                if ($title === '') continue;
+                $cleanNetworkNodes[] = [
+                    'title' => $title,
+                    'tagline' => trim($node['tagline'] ?? ''),
+                    'description' => trim($node['description'] ?? ''),
+                    'location' => trim($node['location'] ?? ''),
+                    'icon' => trim($node['icon'] ?? 'fa-location-dot'),
+                ];
+            }
+        }
+        $updates['network_nodes_json'] = json_encode($cleanNetworkNodes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     // Process dynamic Stakeholder Capability Matrix rows
@@ -278,7 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             }
         }
         if (!$aboutImageUploadError) {
-            $errorMsg = 'Could not save some settings. Please verify database connectivity.';
+            $errorMsg = 'Could not save some settings. Verify database connectivity or fallback-file permissions.';
         }
     }
 }
@@ -580,6 +617,33 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                 </div>
             </div>
 
+            <!-- Program Directory & Interaction Copy -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Program Directory Heading</h2>
+                        <p class="text-[11px] text-slate-500">The classic program list, search and compare introduction.</p>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="programs_tracks_badge" value="<?= htmlspecialchars($settings['programs_tracks_badge'] ?? 'Explore Our Cohorts') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="programs_tracks_title" value="<?= htmlspecialchars($settings['programs_tracks_title'] ?? 'Find the right track for your next step') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Description</label>
+                        <textarea name="programs_tracks_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"><?= htmlspecialchars($settings['programs_tracks_desc'] ?? 'Search, filter, and compare our active programs. Expand any track to review eligibility, benefits, and application steps.') ?></textarea>
+                    </div>
+                </div>
+            </div>
+
             <!-- Curriculum Architecture (4 Phases) -->
             <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
@@ -589,6 +653,21 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">16-Week Curriculum Phases</h2>
                         <p class="text-[11px] text-slate-500">The 4 progression steps shown in the curriculum section of programs.php.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="programs_curriculum_badge" value="<?= htmlspecialchars($settings['programs_curriculum_badge'] ?? 'The Programme Journey') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="programs_curriculum_title" value="<?= htmlspecialchars($settings['programs_curriculum_title'] ?? 'A practical path from insight to impact') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Description</label>
+                        <textarea name="programs_curriculum_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"><?= htmlspecialchars($settings['programs_curriculum_desc'] ?? 'Each cohort combines customer discovery, field validation, commercial planning, and a clear next step for growth.') ?></textarea>
                     </div>
                 </div>
 
@@ -622,6 +701,17 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Frequently Asked Questions (Accordion)</h2>
                         <p class="text-[11px] text-slate-500">Displayed in the interactive FAQ section on programs.php.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="programs_faq_badge" value="<?= htmlspecialchars($settings['programs_faq_badge'] ?? 'Need to Know') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="programs_faq_title" value="<?= htmlspecialchars($settings['programs_faq_title'] ?? 'Frequently Asked Questions') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
                     </div>
                 </div>
 
@@ -677,6 +767,24 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Hero Subtext Description</label>
                         <textarea name="offerings_desc" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600 leading-relaxed"><?= htmlspecialchars($settings['offerings_desc'] ?? '') ?></textarea>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Button Text</label>
+                            <input type="text" name="offerings_hero_primary_text" value="<?= htmlspecialchars($settings['offerings_hero_primary_text'] ?? 'Explore the infrastructure') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Button Link</label>
+                            <input type="text" name="offerings_hero_primary_url" value="<?= htmlspecialchars($settings['offerings_hero_primary_url'] ?? 'contact.php?category=Entrepreneur') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Secondary Button Text</label>
+                            <input type="text" name="offerings_hero_secondary_text" value="<?= htmlspecialchars($settings['offerings_hero_secondary_text'] ?? 'Compare capabilities') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Secondary Button Link</label>
+                            <input type="text" name="offerings_hero_secondary_url" value="<?= htmlspecialchars($settings['offerings_hero_secondary_url'] ?? '#matrix') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -693,6 +801,12 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-2 sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-800">Infrastructure Box Label</label>
+                        <input type="text" name="offerings_stats_label" value="<?= htmlspecialchars($settings['offerings_stats_label'] ?? 'Hub Infrastructure') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                        <label class="block text-xs font-semibold text-slate-700">Status Label</label>
+                        <input type="text" name="offerings_stats_status" value="<?= htmlspecialchars($settings['offerings_stats_status'] ?? 'Available by application') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                    </div>
                     <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
                         <label class="block text-xs font-bold text-slate-800">1. Farmland Metric</label>
                         <input type="text" name="offering_stat1_num" value="<?= htmlspecialchars($settings['offering_stat1_num'] ?? '500+ Farmland Acres') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
@@ -715,6 +829,32 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                         <label class="block text-xs font-bold text-slate-800">4. Regulatory Sandbox Metric</label>
                         <input type="text" name="offering_stat4_num" value="<?= htmlspecialchars($settings['offering_stat4_num'] ?? '14-Day Regulatory Sandbox') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
                         <input type="text" name="offering_stat4_desc" value="<?= htmlspecialchars($settings['offering_stat4_desc'] ?? 'Streamlined DAE, seed certification, and bio-input clearance.') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-700">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-list"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Offering Directory Heading</h2>
+                        <p class="text-[11px] text-slate-500">The introduction above the category filters and live offerings.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="offerings_directory_badge" value="<?= htmlspecialchars($settings['offerings_directory_badge'] ?? 'Capabilities & Services') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="offerings_directory_title" value="<?= htmlspecialchars($settings['offerings_directory_title'] ?? 'Ways to work with the hub') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Description</label>
+                        <textarea name="offerings_directory_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"><?= htmlspecialchars($settings['offerings_directory_desc'] ?? '') ?></textarea>
                     </div>
                 </div>
             </div>
@@ -871,6 +1011,16 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                 </div>
 
                 <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                            <input type="text" name="offerings_faq_badge" value="<?= htmlspecialchars($settings['offerings_faq_badge'] ?? 'Questions & Answers') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                            <input type="text" name="offerings_faq_title" value="<?= htmlspecialchars($settings['offerings_faq_title'] ?? 'Offerings and infrastructure FAQs') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold text-slate-900">
+                        </div>
+                    </div>
                     <?php for ($f = 1; $f <= 3; $f++): ?>
                         <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
                             <span class="text-xs font-bold text-slate-800">Offerings FAQ #<?= $f ?></span>
@@ -922,6 +1072,24 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Hero Subtext Description</label>
                         <textarea name="networking_desc" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600 leading-relaxed"><?= htmlspecialchars($settings['networking_desc'] ?? '') ?></textarea>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Button Text</label>
+                            <input type="text" name="networking_hero_primary_text" value="<?= htmlspecialchars($settings['networking_hero_primary_text'] ?? 'Join the ecosystem') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Button Link</label>
+                            <input type="text" name="networking_hero_primary_url" value="<?= htmlspecialchars($settings['networking_hero_primary_url'] ?? 'contact.php') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Secondary Button Text</label>
+                            <input type="text" name="networking_hero_secondary_text" value="<?= htmlspecialchars($settings['networking_hero_secondary_text'] ?? 'Explore regional nodes') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Secondary Button Link</label>
+                            <input type="text" name="networking_hero_secondary_url" value="<?= htmlspecialchars($settings['networking_hero_secondary_url'] ?? '#nodes') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -965,6 +1133,149 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                         <input type="text" name="network_stat4_label" value="<?= htmlspecialchars($settings['network_stat4_label'] ?? 'Global Corridors') ?>" class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-700">
                         <input type="text" name="network_stat4_desc" value="<?= htmlspecialchars($settings['network_stat4_desc'] ?? 'South Asia, Netherlands & Africa') ?>" class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded text-[11px] text-slate-500">
                     </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-address-book"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Network Directory Heading</h2>
+                        <p class="text-[11px] text-slate-500">The heading and description above the admin-managed partner directory.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="networking_directory_badge" value="<?= htmlspecialchars($settings['networking_directory_badge'] ?? 'Ecosystem Directory') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="networking_directory_title" value="<?= htmlspecialchars($settings['networking_directory_title'] ?? 'People and partners in our ecosystem') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Description</label>
+                        <textarea name="networking_directory_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"><?= htmlspecialchars($settings['networking_directory_desc'] ?? '') ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <?php $networkNodes = getNetworkNodes(); ?>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm font-bold">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Regional Network Nodes</h2>
+                            <p class="text-[11px] text-slate-500">Manage the field stations and regional offices displayed on networking.php.</p>
+                        </div>
+                    </div>
+                    <button type="button" id="add-network-node-btn" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
+                        <i class="fa-solid fa-plus mr-1"></i> Add Node
+                    </button>
+                </div>
+                <input type="hidden" name="network_nodes_present" value="1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Badge</label>
+                        <input type="text" name="networking_nodes_badge" value="<?= htmlspecialchars($settings['networking_nodes_badge'] ?? 'Where We Work') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Heading</label>
+                        <input type="text" name="networking_nodes_title" value="<?= htmlspecialchars($settings['networking_nodes_title'] ?? 'Regional living nodes and field stations') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Section Description</label>
+                        <textarea name="networking_nodes_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-700"><?= htmlspecialchars($settings['networking_nodes_desc'] ?? '') ?></textarea>
+                    </div>
+                </div>
+                <div id="network-node-list" class="space-y-4">
+                    <?php foreach ($networkNodes as $idx => $node): ?>
+                        <div class="network-node-row p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800">Regional Node</span>
+                                <button type="button" class="remove-network-node-btn text-xs text-red-600 hover:text-red-800 font-semibold">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Remove
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Node Name</label>
+                                    <input type="text" name="network_nodes[<?= $idx ?>][title]" value="<?= htmlspecialchars($node['title'] ?? '') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Specialization</label>
+                                    <input type="text" name="network_nodes[<?= $idx ?>][tagline]" value="<?= htmlspecialchars($node['tagline'] ?? '') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Location</label>
+                                    <input type="text" name="network_nodes[<?= $idx ?>][location]" value="<?= htmlspecialchars($node['location'] ?? '') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Icon Class</label>
+                                    <input type="text" name="network_nodes[<?= $idx ?>][icon]" value="<?= htmlspecialchars($node['icon'] ?? 'fa-location-dot') ?>" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Description</label>
+                                    <textarea name="network_nodes[<?= $idx ?>][description]" rows="2" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs"><?= htmlspecialchars($node['description'] ?? '') ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <template id="network-node-template">
+                    <div class="network-node-row p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800">Regional Node</span>
+                            <button type="button" class="remove-network-node-btn text-xs text-red-600 hover:text-red-800 font-semibold">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Remove
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Node Name</label><input type="text" name="network_nodes[__INDEX__][title]" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Specialization</label><input type="text" name="network_nodes[__INDEX__][tagline]" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Location</label><input type="text" name="network_nodes[__INDEX__][location]" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Icon Class</label><input type="text" name="network_nodes[__INDEX__][icon]" value="fa-location-dot" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono"></div>
+                            <div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-700 mb-1">Description</label><textarea name="network_nodes[__INDEX__][description]" rows="2" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs"></textarea></div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Networking Call to Action</h2>
+                        <p class="text-[11px] text-slate-500">Edit the closing invitation and its three audience links.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Badge</label>
+                        <input type="text" name="networking_cta_badge" value="<?= htmlspecialchars($settings['networking_cta_badge'] ?? 'A Growing Network') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Heading</label>
+                        <input type="text" name="networking_cta_title" value="<?= htmlspecialchars($settings['networking_cta_title'] ?? 'Connect with the NextGen ecosystem') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+                        <textarea name="networking_cta_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"><?= htmlspecialchars($settings['networking_cta_desc'] ?? '') ?></textarea>
+                    </div>
+                    <?php for ($cta = 1; $cta <= 3; $cta++): ?>
+                        <div class="p-3 bg-slate-50 border border-slate-200 space-y-2">
+                            <label class="block text-[11px] font-bold text-slate-700">Link <?= $cta ?></label>
+                            <input type="text" name="networking_cta<?= $cta ?>_text" value="<?= htmlspecialchars($settings["networking_cta{$cta}_text"] ?? '') ?>" placeholder="Button text" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                            <input type="text" name="networking_cta<?= $cta ?>_url" value="<?= htmlspecialchars($settings["networking_cta{$cta}_url"] ?? '') ?>" placeholder="Link target" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+                        </div>
+                    <?php endfor; ?>
                 </div>
             </div>
 
@@ -1326,7 +1637,7 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
         <!-- Sticky Submit Button Bar -->
         <div class="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md p-4 rounded-xl border border-slate-300 shadow-lg flex items-center justify-between">
             <span class="text-xs text-slate-500">
-                <i class="fa-solid fa-cloud-arrow-up mr-1 text-emerald-600"></i> Saves directly to Database & Live Website
+                <i class="fa-solid fa-cloud-arrow-up mr-1 text-emerald-600"></i> Uses MySQL when connected; JSON files are the offline fallback
             </span>
             <div class="flex items-center space-x-3">
                 <a href="index.php" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition border border-slate-300">
@@ -1534,6 +1845,30 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (numSpan) numSpan.textContent = i + 1;
                     });
                 }
+            }
+        });
+    }
+
+    const networkNodeList = document.getElementById('network-node-list');
+    const addNetworkNodeBtn = document.getElementById('add-network-node-btn');
+    const networkNodeTemplate = document.getElementById('network-node-template');
+
+    if (networkNodeList && addNetworkNodeBtn && networkNodeTemplate) {
+        let nextNetworkNodeIndex = networkNodeList.querySelectorAll('.network-node-row').length;
+        addNetworkNodeBtn.addEventListener('click', function() {
+            const node = networkNodeTemplate.content.cloneNode(true);
+            node.querySelectorAll('[name]').forEach(function(input) {
+                input.name = input.name.replace(/__INDEX__/g, String(nextNetworkNodeIndex));
+            });
+            nextNetworkNodeIndex++;
+            networkNodeList.appendChild(node);
+        });
+
+        networkNodeList.addEventListener('click', function(event) {
+            const button = event.target.closest('.remove-network-node-btn');
+            if (button) {
+                const row = button.closest('.network-node-row');
+                if (row) row.remove();
             }
         });
     }

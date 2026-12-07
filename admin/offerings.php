@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             header("Location: offerings.php?saved=1");
             exit;
         } else {
-            $errorMsg = 'Could not save core offering. Please check database connectivity.';
+            $errorMsg = 'Could not save core offering. Verify database connectivity or fallback-file permissions.';
         }
     }
 }
@@ -102,7 +102,7 @@ renderAdminHeader('offerings', 'Core Offerings Manager', 'Offerings CMS');
         <div class="alert-box mb-6 p-4 rounded-lg bg-red-50 border border-red-300 text-red-900 text-xs flex items-center justify-between shadow-sm">
             <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-trash text-red-600 text-base"></i>
-                <span class="font-bold">Core offering has been removed from database.</span>
+                <span class="font-bold">Core offering has been removed from the public directory.</span>
             </div>
             <button type="button" class="alert-close-btn text-red-700 hover:text-red-950"><i class="fa-solid fa-xmark"></i></button>
         </div>

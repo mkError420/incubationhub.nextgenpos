@@ -33,6 +33,11 @@ function getDefaultSeedPrograms() {
             'funding_text' => '$35,000 – $50,000 Pre-Seed SAFE',
             'field_access' => 'Guaranteed Farmland Pilot in Bogura',
             'description' => 'Designed for early-stage founders with an MVP, prototype, or validated proof-of-concept. Focuses on field experimentation, smallholder user feedback, unit economics, and initial institutional capital readiness.',
+            'eligibility' => 'Early-stage teams with an MVP, prototype, or validated proof of concept in agriculture or food systems.',
+            'benefits' => 'Field experimentation, farmer feedback, venture-building support, and catalytic pre-seed funding consideration.',
+            'application_steps' => "Submit an application through the contact form.\nShortlisted teams are invited to an interview.\nSelected founders receive cohort and pilot details.",
+            'intake_date' => '',
+            'deadline' => '',
             'icon' => 'fa-seedling',
             'badge_status' => 'Applications Open',
             'status' => 'Active',
@@ -46,6 +51,11 @@ function getDefaultSeedPrograms() {
             'funding_text' => 'Up to $250,000 Co-Investment Syndicate',
             'field_access' => 'Direct PRAN, ACI, BRAC Integration',
             'description' => 'Engineered for startups with proven product-market fit and commercial revenue. Focuses on multi-district distribution scaling, corporate off-take contracts, supply-chain automation, and international venture capital syndication.',
+            'eligibility' => 'Agricultural ventures with proven product-market fit and active commercial revenue.',
+            'benefits' => 'Growth advisory, multi-district distribution planning, corporate introductions, and co-investment consideration.',
+            'application_steps' => "Submit a company profile and growth priorities.\nThe team reviews commercial traction and scale readiness.\nSelected ventures are invited to a partner discussion.",
+            'intake_date' => '',
+            'deadline' => '',
             'icon' => 'fa-chart-line',
             'badge_status' => 'Rolling Review',
             'status' => 'Active',
@@ -59,6 +69,11 @@ function getDefaultSeedPrograms() {
             'funding_text' => 'Research Commercialization Grant',
             'field_access' => 'BAU Genomics & Wageningen Peer Support',
             'description' => 'Translating frontier agronomy breakthroughs (saline-tolerant genetics, mycorrhizal bio-fertilizers, and microbial pest management) from university research labs into commercially viable startup spin-offs.',
+            'eligibility' => 'Research teams and science-led founders with an agricultural technology ready for validation or commercialization.',
+            'benefits' => 'Research commercialization guidance, technical mentorship, and access to academic and field-testing partners.',
+            'application_steps' => "Submit a research or venture summary.\nThe team reviews technical readiness and commercialization potential.\nShortlisted applicants discuss a tailored residency plan.",
+            'intake_date' => '',
+            'deadline' => '',
             'icon' => 'fa-dna',
             'badge_status' => 'Selective Cohort',
             'status' => 'Active',
@@ -72,6 +87,11 @@ function getDefaultSeedPrograms() {
             'funding_text' => '$15,000 Equity-Free Innovation Grant',
             'field_access' => 'Direct Linkage to 50+ Women Co-ops',
             'description' => 'Empowering female founders, agribusiness operators, and rural cooperative organizers. Features dedicated non-dilutive catalytic grants, executive female mentor matching, and distributor network onboarding.',
+            'eligibility' => 'Women founders, agribusiness leaders, and rural cooperative organizers building agriculture-related ventures.',
+            'benefits' => 'Leadership mentorship, founder support, grant consideration, and connections to women-led cooperatives.',
+            'application_steps' => "Submit a founder profile and venture summary.\nThe team reviews the application and inclusion impact.\nShortlisted applicants are invited to a conversation.",
+            'intake_date' => '',
+            'deadline' => '',
             'icon' => 'fa-venus',
             'badge_status' => 'Grant Funded',
             'status' => 'Active',
@@ -247,11 +267,60 @@ function getOfferingsMatrixRows() {
     $json = getSiteSetting('offerings_matrix_json', '');
     if (!empty($json)) {
         $decoded = json_decode($json, true);
-        if (is_array($decoded) && !empty($decoded)) {
+        if (is_array($decoded)) {
             return $decoded;
         }
     }
     return getDefaultOfferingsMatrixRows();
+}
+
+function getDefaultNetworkNodes() {
+    return [
+        [
+            'title' => 'Dhaka Central Hub',
+            'tagline' => 'Gulshan Venture Studio',
+            'description' => 'Headquarters housing venture acceleration, mentor clinics, IP legal desks, and corporate syndicate pitch suites.',
+            'location' => 'Level 7, Venture Tower',
+            'icon' => 'fa-building',
+        ],
+        [
+            'title' => 'Bogura Agro-Node',
+            'tagline' => 'Horticulture Living Lab',
+            'description' => '250+ acres of high-density potato, chili, and vegetable testbeds with direct links to farmer cooperatives.',
+            'location' => 'Sherpur Highway Corridor',
+            'icon' => 'fa-tractor',
+        ],
+        [
+            'title' => 'Barind Tract Node',
+            'tagline' => 'Drought & Precision Irrigation',
+            'description' => 'Testing solar drip irrigation, IoT water meters, and drought-tolerant seed genomics across arid clay topography.',
+            'location' => 'Godagari Regional Lab',
+            'icon' => 'fa-sun',
+        ],
+        [
+            'title' => 'Coastal Saline Node',
+            'tagline' => 'Delta & Aqua Resilience',
+            'description' => 'Pioneering saline-adapted aquaculture, mangrove bio-fertilizers, and cyclone-resilient greenhouse prototypes.',
+            'location' => 'Dumuria Delta Testbed',
+            'icon' => 'fa-water',
+        ],
+    ];
+}
+
+function getNetworkNodes() {
+    $json = getSiteSetting('network_nodes_json', '');
+    if ($json !== '') {
+        $decoded = json_decode($json, true);
+        if (is_array($decoded)) {
+            return array_values(array_filter($decoded, function ($node) {
+                return is_array($node)
+                    && isset($node['title'])
+                    && is_scalar($node['title'])
+                    && trim((string)$node['title']) !== '';
+            }));
+        }
+    }
+    return getDefaultNetworkNodes();
 }
 
 /**
@@ -458,6 +527,11 @@ function ensureDatabaseSchema(PDO $pdo) {
             `funding_text` VARCHAR(150) NOT NULL,
             `field_access` VARCHAR(150) DEFAULT NULL,
             `description` TEXT NOT NULL,
+            `eligibility` TEXT DEFAULT NULL,
+            `benefits` TEXT DEFAULT NULL,
+            `application_steps` TEXT DEFAULT NULL,
+            `intake_date` DATE DEFAULT NULL,
+            `deadline` DATE DEFAULT NULL,
             `icon` VARCHAR(50) DEFAULT 'fa-seedling',
             `badge_status` VARCHAR(50) DEFAULT 'Applications Open',
             `status` ENUM('Active', 'Draft', 'Closed') DEFAULT 'Active',
@@ -466,6 +540,22 @@ function ensureDatabaseSchema(PDO $pdo) {
             `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             INDEX `idx_status` (`status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        $programColumns = [
+            'eligibility' => 'TEXT DEFAULT NULL',
+            'benefits' => 'TEXT DEFAULT NULL',
+            'application_steps' => 'TEXT DEFAULT NULL',
+            'intake_date' => 'DATE DEFAULT NULL',
+            'deadline' => 'DATE DEFAULT NULL',
+        ];
+        $columnCheck = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'programs' AND COLUMN_NAME = :column_name");
+        foreach ($programColumns as $columnName => $columnDefinition) {
+            $columnCheck->execute([':column_name' => $columnName]);
+            if ((int)$columnCheck->fetchColumn() === 0) {
+                $pdo->exec("ALTER TABLE `programs` ADD COLUMN `{$columnName}` {$columnDefinition}");
+            }
+        }
 
         // 4. hub_submissions
         $pdo->exec("CREATE TABLE IF NOT EXISTS `hub_submissions` (
@@ -541,69 +631,83 @@ function ensureDatabaseSchema(PDO $pdo) {
             $stmt->execute([':h' => $hash]);
         }
 
-        // Seed default programs if empty
-        $pCount = (int)$pdo->query("SELECT COUNT(*) FROM `programs`")->fetchColumn();
-        if ($pCount === 0) {
-            $defaults = getDefaultSeedPrograms();
-            $stmt = $pdo->prepare("INSERT INTO `programs` (title, stage_tag, duration, funding_text, field_access, description, icon, badge_status, status, sort_order) VALUES (:title, :stage_tag, :duration, :funding_text, :field_access, :description, :icon, :badge_status, :status, :sort_order)");
-            foreach ($defaults as $dp) {
-                $stmt->execute([
-                    ':title'        => $dp['title'],
-                    ':stage_tag'    => $dp['stage_tag'],
-                    ':duration'     => $dp['duration'],
-                    ':funding_text' => $dp['funding_text'],
-                    ':field_access' => $dp['field_access'],
-                    ':description'  => $dp['description'],
-                    ':icon'         => $dp['icon'],
-                    ':badge_status' => $dp['badge_status'],
-                    ':status'       => $dp['status'],
-                    ':sort_order'   => $dp['sort_order'],
-                ]);
+        $seedMarker = $pdo->query("SELECT setting_value FROM `site_settings`
+            WHERE setting_key = 'default_content_seeded' LIMIT 1")->fetchColumn();
+        if ($seedMarker === false) {
+            // Seed initial records once; an intentionally emptied directory must stay empty.
+            $pCount = (int)$pdo->query("SELECT COUNT(*) FROM `programs`")->fetchColumn();
+            if ($pCount === 0) {
+                $defaults = getDefaultSeedPrograms();
+                $stmt = $pdo->prepare("INSERT INTO `programs`
+                    (title, stage_tag, duration, funding_text, field_access, description, eligibility, benefits, application_steps, intake_date, deadline, icon, badge_status, status, sort_order)
+                    VALUES (:title, :stage_tag, :duration, :funding_text, :field_access, :description, :eligibility, :benefits, :application_steps, :intake_date, :deadline, :icon, :badge_status, :status, :sort_order)");
+                foreach ($defaults as $dp) {
+                    $stmt->execute([
+                        ':title'        => $dp['title'],
+                        ':stage_tag'    => $dp['stage_tag'],
+                        ':duration'     => $dp['duration'],
+                        ':funding_text' => $dp['funding_text'],
+                        ':field_access' => $dp['field_access'],
+                        ':description'  => $dp['description'],
+                        ':eligibility'  => $dp['eligibility'],
+                        ':benefits'     => $dp['benefits'],
+                        ':application_steps' => $dp['application_steps'],
+                        ':intake_date'  => $dp['intake_date'] ?: null,
+                        ':deadline'     => $dp['deadline'] ?: null,
+                        ':icon'         => $dp['icon'],
+                        ':badge_status' => $dp['badge_status'],
+                        ':status'       => $dp['status'],
+                        ':sort_order'   => $dp['sort_order'],
+                    ]);
+                }
             }
-        }
 
-        // Seed default offerings if empty
-        $offCount = (int)$pdo->query("SELECT COUNT(*) FROM `offerings`")->fetchColumn();
-        if ($offCount === 0) {
-            $defOfferings = getDefaultSeedOfferings();
-            $stmt = $pdo->prepare("INSERT INTO `offerings` (title, category, badge, icon, description, features, button_text, button_url, sort_order, status) VALUES (:title, :category, :badge, :icon, :description, :features, :button_text, :button_url, :sort_order, :status)");
-            foreach ($defOfferings as $do) {
-                $stmt->execute([
-                    ':title'       => $do['title'],
-                    ':category'    => $do['category'],
-                    ':badge'       => $do['badge'],
-                    ':icon'        => $do['icon'],
-                    ':description' => $do['description'],
-                    ':features'    => $do['features'],
-                    ':button_text' => $do['button_text'],
-                    ':button_url'  => $do['button_url'],
-                    ':sort_order'  => $do['sort_order'],
-                    ':status'      => $do['status'],
-                ]);
+            $offCount = (int)$pdo->query("SELECT COUNT(*) FROM `offerings`")->fetchColumn();
+            if ($offCount === 0) {
+                $defOfferings = getDefaultSeedOfferings();
+                $stmt = $pdo->prepare("INSERT INTO `offerings` (title, category, badge, icon, description, features, button_text, button_url, sort_order, status) VALUES (:title, :category, :badge, :icon, :description, :features, :button_text, :button_url, :sort_order, :status)");
+                foreach ($defOfferings as $do) {
+                    $stmt->execute([
+                        ':title'       => $do['title'],
+                        ':category'    => $do['category'],
+                        ':badge'       => $do['badge'],
+                        ':icon'        => $do['icon'],
+                        ':description' => $do['description'],
+                        ':features'    => $do['features'],
+                        ':button_text' => $do['button_text'],
+                        ':button_url'  => $do['button_url'],
+                        ':sort_order'  => $do['sort_order'],
+                        ':status'      => $do['status'],
+                    ]);
+                }
             }
-        }
 
-        // Seed default network partners if empty
-        $partCount = (int)$pdo->query("SELECT COUNT(*) FROM `network_partners`")->fetchColumn();
-        if ($partCount === 0) {
-            $defPartners = getDefaultSeedNetworkPartners();
-            $stmt = $pdo->prepare("INSERT INTO `network_partners` (name, category, badge, location, tagline, description, icon, meta_label, link_text, link_url, sort_order, status) VALUES (:name, :category, :badge, :location, :tagline, :description, :icon, :meta_label, :link_text, :link_url, :sort_order, :status)");
-            foreach ($defPartners as $dn) {
-                $stmt->execute([
-                    ':name'        => $dn['name'],
-                    ':category'    => $dn['category'],
-                    ':badge'       => $dn['badge'],
-                    ':location'    => $dn['location'],
-                    ':tagline'     => $dn['tagline'],
-                    ':description' => $dn['description'],
-                    ':icon'        => $dn['icon'],
-                    ':meta_label'  => $dn['meta_label'],
-                    ':link_text'   => $dn['link_text'],
-                    ':link_url'    => $dn['link_url'],
-                    ':sort_order'  => $dn['sort_order'],
-                    ':status'      => $dn['status'],
-                ]);
+            $partCount = (int)$pdo->query("SELECT COUNT(*) FROM `network_partners`")->fetchColumn();
+            if ($partCount === 0) {
+                $defPartners = getDefaultSeedNetworkPartners();
+                $stmt = $pdo->prepare("INSERT INTO `network_partners` (name, category, badge, location, tagline, description, icon, meta_label, link_text, link_url, sort_order, status) VALUES (:name, :category, :badge, :location, :tagline, :description, :icon, :meta_label, :link_text, :link_url, :sort_order, :status)");
+                foreach ($defPartners as $dn) {
+                    $stmt->execute([
+                        ':name'        => $dn['name'],
+                        ':category'    => $dn['category'],
+                        ':badge'       => $dn['badge'],
+                        ':location'    => $dn['location'],
+                        ':tagline'     => $dn['tagline'],
+                        ':description' => $dn['description'],
+                        ':icon'        => $dn['icon'],
+                        ':meta_label'  => $dn['meta_label'],
+                        ':link_text'   => $dn['link_text'],
+                        ':link_url'    => $dn['link_url'],
+                        ':sort_order'  => $dn['sort_order'],
+                        ':status'      => $dn['status'],
+                    ]);
+                }
             }
+
+            $markerStmt = $pdo->prepare("INSERT INTO `site_settings`
+                (`setting_key`, `setting_value`, `setting_group`, `label`, `field_type`)
+                VALUES ('default_content_seeded', '1', 'system', 'Initial content seeded', 'text')");
+            $markerStmt->execute();
         }
     } catch (Throwable $e) {
         error_log("Schema auto-init notice: " . $e->getMessage());
@@ -929,6 +1033,14 @@ function getDefaultSiteSettings() {
         'programs_badge'         => 'Structured Incubation Tracks',
         'programs_title'         => 'Programs & Founder Residencies',
         'programs_desc'          => 'From early lab prototypes to multi-district commercial scale, our specialized tracks provide catalytic risk capital, empirical farmland living labs, and global venture guidance.',
+        'programs_tracks_badge'  => 'Explore Our Cohorts',
+        'programs_tracks_title'  => 'Find the right track for your next step',
+        'programs_tracks_desc'   => 'Search, filter, and compare our active programs. Expand any track to review eligibility, benefits, and application steps.',
+        'programs_curriculum_badge' => 'The Programme Journey',
+        'programs_curriculum_title' => 'A practical path from insight to impact',
+        'programs_curriculum_desc'  => 'Each cohort combines customer discovery, field validation, commercial planning, and a clear next step for growth.',
+        'programs_faq_badge'     => 'Need to Know',
+        'programs_faq_title'     => 'Frequently Asked Questions',
         'curriculum_phase1_weeks'=> 'Weeks 1 - 4',
         'curriculum_phase1_title'=> 'Phase 1: Problem & Agronomy Grounding',
         'curriculum_phase1_desc' => 'Farmer stakeholder immersion, soil & climate mapping, customer pain validation, and technical architecture review.',
@@ -955,6 +1067,15 @@ function getDefaultSiteSettings() {
         'offerings_title_main'   => 'Full-Stack Capabilities Built for',
         'offerings_title_highlight' => 'Agricultural Transformation',
         'offerings_desc'         => 'Generalist tech accelerators cannot solve the physical complexities of biology, volatile weather, rural logistics, and fragmented middleman chains. NextGen Farming Hub provides purpose-built technical, empirical, and commercial infrastructure tailored for emerging deltaic markets.',
+        'offerings_hero_primary_text' => 'Explore the infrastructure',
+        'offerings_hero_primary_url'  => 'contact.php?category=Entrepreneur',
+        'offerings_hero_secondary_text' => 'Compare capabilities',
+        'offerings_hero_secondary_url'  => '#matrix',
+        'offerings_stats_label'    => 'Hub Infrastructure',
+        'offerings_stats_status'   => 'Available by application',
+        'offerings_directory_badge' => 'Capabilities & Services',
+        'offerings_directory_title' => 'Ways to work with the hub',
+        'offerings_directory_desc' => 'Explore the practical resources, expertise, and partnerships available to support agricultural ventures.',
         'offering_stat1_num'     => '500+ Farmland Acres',
         'offering_stat1_desc'    => 'Active living labs in Bogura, Khulna & Rajshahi.',
         'offering_stat2_num'     => '48+ Off-Take Channels',
@@ -982,12 +1103,34 @@ function getDefaultSiteSettings() {
         'offering_faq2_a'           => 'Upon cohort admission or technical review approval, teams can begin sensor deployment and soil baseline sampling within 10 to 14 business days across our Bogura or Rajshahi living field stations.',
         'offering_faq3_q'           => 'Can overseas/international AgriTech startups access NextGen Farming Hub offerings?',
         'offering_faq3_a'           => 'Yes! International ventures looking to localize agronomic technologies into Bangladesh, South Asia, or frontier deltaic environments are welcomed through our Cross-Border Landing Track, which includes regulatory clearance, local pilot facilitation, and corporate introductions.',
+        'offerings_faq_badge'       => 'Questions & Answers',
+        'offerings_faq_title'       => 'Offerings and infrastructure FAQs',
 
         // Networking Page Dynamic Content
         'networking_badge'       => 'Connecting Entrepreneur Ecosystem Builders',
         'networking_title_main'  => 'A Connected Web of',
         'networking_title_highlight' => 'Founders, Investors & Scientists',
         'networking_desc'        => 'Agriculture cannot be transformed in isolation. NextGen Farming Incubation Hub weaves together Bangladesh’s rural innovators, leading agronomy universities, regional venture syndicates, and global emerging market networks.',
+        'networking_hero_primary_text' => 'Join the ecosystem',
+        'networking_hero_primary_url'  => 'contact.php',
+        'networking_hero_secondary_text' => 'Explore regional nodes',
+        'networking_hero_secondary_url'  => '#nodes',
+        'networking_directory_badge' => 'Ecosystem Directory',
+        'networking_directory_title' => 'People and partners in our ecosystem',
+        'networking_directory_desc' => 'Explore the founders, investors, research institutions, and industry partners building a stronger agricultural economy.',
+        'networking_nodes_badge' => 'Where We Work',
+        'networking_nodes_title' => 'Regional living nodes and field stations',
+        'networking_nodes_desc' => 'Our network connects local teams and partners across distinct agricultural regions and research corridors.',
+        'networking_cta_badge' => 'A Growing Network',
+        'networking_cta_title' => 'Connect with the NextGen ecosystem',
+        'networking_cta_desc' => 'Founders, investors, researchers, and industry partners can find a clear route to collaborate with the hub.',
+        'networking_cta1_text' => 'Apply as a startup',
+        'networking_cta1_url' => 'contact.php?category=Entrepreneur',
+        'networking_cta2_text' => 'Co-invest with the syndicate',
+        'networking_cta2_url' => 'contact.php?category=Investor',
+        'networking_cta3_text' => 'Explore a partnership',
+        'networking_cta3_url' => 'contact.php?category=Support%20Organisation',
+        'network_nodes_json' => '',
         'network_stat1_num'      => '5,200+',
         'network_stat1_label'    => 'Network Members',
         'network_stat1_desc'     => 'Across all 64 agricultural districts',
@@ -1265,7 +1408,7 @@ function processLogoUpload($fileKey, $prefix = 'logo') {
 }
 
 /**
- * Update single site setting (Dual-Persistence: MySQL + Fallback JSON)
+ * Update a setting in MySQL when connected, otherwise use the JSON fallback.
  * 
  * @param string $key
  * @param string $value
@@ -1291,8 +1434,12 @@ function updateSiteSetting($key, $value, $group = 'general') {
             error_log("Error saving site setting to MySQL: " . $e->getMessage());
         }
     }
+    if ($pdo !== null && !$dbSaved) {
+        getAllSiteSettings(true);
+        return false;
+    }
 
-    // Always mirror to settings_fallback.json for 100% offline uptime & fast retrieval
+    // Keep the JSON copy in sync after a successful database write, or use it offline.
     $settingsFile = __DIR__ . '/../assets/settings_fallback.json';
     $dir = dirname($settingsFile);
     if (!is_dir($dir)) {
@@ -1304,11 +1451,14 @@ function updateSiteSetting($key, $value, $group = 'general') {
     }
     $current[$key] = (string)$value;
     $fileSaved = @file_put_contents($settingsFile, json_encode($current, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
+    if ($pdo !== null && !$fileSaved) {
+        error_log("Failed to mirror site setting '{$key}' to fallback storage.");
+    }
 
     // Reset runtime cache
     getAllSiteSettings(true);
 
-    return ($dbSaved || $fileSaved);
+    return $pdo !== null ? $dbSaved : $fileSaved;
 }
 
 /**
@@ -1318,13 +1468,58 @@ function updateSiteSetting($key, $value, $group = 'general') {
  * @return bool
  */
 function updateSiteSettings(array $settings) {
-    $success = true;
-    foreach ($settings as $k => $v) {
-        if (!updateSiteSetting($k, $v)) {
-            $success = false;
+    $pdo = getDbConnection();
+    $dbSaved = false;
+
+    if ($pdo !== null) {
+        try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_group)
+                VALUES (:key, :value, 'general')
+                ON DUPLICATE KEY UPDATE setting_value = :updated_value");
+            foreach ($settings as $key => $value) {
+                $stringValue = (string)$value;
+                $stmt->execute([
+                    ':key' => $key,
+                    ':value' => $stringValue,
+                    ':updated_value' => $stringValue,
+                ]);
+            }
+            $pdo->commit();
+            $dbSaved = true;
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log("Error saving site settings to MySQL: " . $e->getMessage());
         }
     }
-    return $success;
+    if ($pdo !== null && !$dbSaved) {
+        getAllSiteSettings(true);
+        return false;
+    }
+
+    $settingsFile = __DIR__ . '/../assets/settings_fallback.json';
+    $current = [];
+    if (file_exists($settingsFile)) {
+        $decoded = json_decode(@file_get_contents($settingsFile), true);
+        if (is_array($decoded)) {
+            $current = $decoded;
+        }
+    }
+    foreach ($settings as $key => $value) {
+        $current[$key] = (string)$value;
+    }
+    $fileSaved = @file_put_contents(
+        $settingsFile,
+        json_encode($current, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+    ) !== false;
+    if ($pdo !== null && !$fileSaved) {
+        error_log('Failed to mirror site settings to fallback storage.');
+    }
+
+    getAllSiteSettings(true);
+    return $pdo !== null ? $dbSaved : $fileSaved;
 }
 
 /**
@@ -1351,9 +1546,9 @@ function getProgramsFromFallbackFile() {
     $filePath = getProgramsFallbackFilePath();
     if (file_exists($filePath)) {
         $json = @file_get_contents($filePath);
-        if ($json) {
+        if ($json !== false && $json !== '') {
             $data = json_decode($json, true);
-            if (is_array($data) && !empty($data)) {
+            if (is_array($data) && json_last_error() === JSON_ERROR_NONE) {
                 return $data;
             }
         }
@@ -1393,6 +1588,11 @@ function saveProgramToFallbackFile(array $data) {
         'funding_text' => (string)($data['funding_text'] ?? ''),
         'field_access' => (string)($data['field_access'] ?? ''),
         'description'  => (string)($data['description'] ?? ''),
+        'eligibility'  => (string)($data['eligibility'] ?? ''),
+        'benefits'     => (string)($data['benefits'] ?? ''),
+        'application_steps' => (string)($data['application_steps'] ?? ''),
+        'intake_date'  => (string)($data['intake_date'] ?? ''),
+        'deadline'     => (string)($data['deadline'] ?? ''),
         'icon'         => (string)($data['icon'] ?? 'fa-seedling'),
         'badge_status' => (string)($data['badge_status'] ?? 'Applications Open'),
         'status'       => in_array($data['status'] ?? '', ['Active', 'Draft', 'Closed']) ? $data['status'] : 'Active',
@@ -1431,8 +1631,7 @@ function saveProgramToFallbackFile(array $data) {
         return $soA <=> $soB;
     });
 
-    @file_put_contents($filePath, json_encode($programs, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    return true;
+    return @file_put_contents($filePath, json_encode($programs, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
 /**
@@ -1450,8 +1649,7 @@ function deleteProgramFromFallbackFile($id) {
             $filtered[] = $p;
         }
     }
-    @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    return true;
+    return @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
 /**
@@ -1471,10 +1669,7 @@ function getPrograms($activeOnly = false) {
             }
             $sql .= " ORDER BY sort_order ASC, id ASC";
             $stmt = $pdo->query($sql);
-            $results = $stmt->fetchAll();
-            if (!empty($results)) {
-                return $results;
-            }
+            return $stmt->fetchAll();
         } catch (PDOException $e) {
             error_log("Failed to fetch programs from MySQL: " . $e->getMessage());
         }
@@ -1504,7 +1699,7 @@ function getProgramById($id) {
             $stmt = $pdo->prepare("SELECT * FROM programs WHERE id = :id LIMIT 1");
             $stmt->execute([':id' => $id]);
             $row = $stmt->fetch();
-            if ($row) return $row;
+            return $row ?: null;
         } catch (PDOException $e) {
             error_log("Failed to get program by id from MySQL: " . $e->getMessage());
         }
@@ -1520,8 +1715,7 @@ function getProgramById($id) {
 }
 
 /**
- * Save program (insert or update) with Dual-Persistence
- * Guarantees successful save in both live MySQL and offline environments.
+ * Save program to MySQL when connected, otherwise use the JSON fallback.
  * 
  * @param array $data
  * @return bool
@@ -1534,6 +1728,11 @@ function saveProgram(array $data) {
     $fundingText = trim($data['funding_text'] ?? '');
     $fieldAccess = trim($data['field_access'] ?? '');
     $description = trim($data['description'] ?? '');
+    $eligibility = trim($data['eligibility'] ?? '');
+    $benefits = trim($data['benefits'] ?? '');
+    $applicationSteps = trim($data['application_steps'] ?? '');
+    $intakeDate = trim($data['intake_date'] ?? '');
+    $deadline = trim($data['deadline'] ?? '');
     $icon        = trim($data['icon'] ?? 'fa-seedling');
     $badgeStatus = trim($data['badge_status'] ?? 'Applications Open');
     $status      = in_array($data['status'] ?? '', ['Active', 'Draft', 'Closed']) ? $data['status'] : 'Active';
@@ -1547,7 +1746,9 @@ function saveProgram(array $data) {
             if ($id) {
                 $stmt = $pdo->prepare("UPDATE programs SET 
                     title = :title, stage_tag = :stage_tag, duration = :duration, funding_text = :funding_text,
-                    field_access = :field_access, description = :description, icon = :icon, badge_status = :badge_status,
+                    field_access = :field_access, description = :description, eligibility = :eligibility,
+                    benefits = :benefits, application_steps = :application_steps, intake_date = :intake_date,
+                    deadline = :deadline, icon = :icon, badge_status = :badge_status,
                     status = :status, sort_order = :sort_order WHERE id = :id");
                 $dbSaved = $stmt->execute([
                     ':title'        => $title,
@@ -1556,16 +1757,26 @@ function saveProgram(array $data) {
                     ':funding_text' => $fundingText,
                     ':field_access' => $fieldAccess,
                     ':description'  => $description,
+                    ':eligibility'  => $eligibility,
+                    ':benefits'     => $benefits,
+                    ':application_steps' => $applicationSteps,
+                    ':intake_date'  => $intakeDate !== '' ? $intakeDate : null,
+                    ':deadline'     => $deadline !== '' ? $deadline : null,
                     ':icon'         => $icon,
                     ':badge_status' => $badgeStatus,
                     ':status'       => $status,
                     ':sort_order'   => $sortOrder,
                     ':id'           => $id
                 ]);
+                if ($dbSaved && $stmt->rowCount() === 0) {
+                    $exists = $pdo->prepare("SELECT 1 FROM programs WHERE id = :id");
+                    $exists->execute([':id' => $id]);
+                    $dbSaved = (bool)$exists->fetchColumn();
+                }
             } else {
                 $stmt = $pdo->prepare("INSERT INTO programs 
-                    (title, stage_tag, duration, funding_text, field_access, description, icon, badge_status, status, sort_order)
-                    VALUES (:title, :stage_tag, :duration, :funding_text, :field_access, :description, :icon, :badge_status, :status, :sort_order)");
+                    (title, stage_tag, duration, funding_text, field_access, description, eligibility, benefits, application_steps, intake_date, deadline, icon, badge_status, status, sort_order)
+                    VALUES (:title, :stage_tag, :duration, :funding_text, :field_access, :description, :eligibility, :benefits, :application_steps, :intake_date, :deadline, :icon, :badge_status, :status, :sort_order)");
                 $dbSaved = $stmt->execute([
                     ':title'        => $title,
                     ':stage_tag'    => $stageTag,
@@ -1573,6 +1784,11 @@ function saveProgram(array $data) {
                     ':funding_text' => $fundingText,
                     ':field_access' => $fieldAccess,
                     ':description'  => $description,
+                    ':eligibility'  => $eligibility,
+                    ':benefits'     => $benefits,
+                    ':application_steps' => $applicationSteps,
+                    ':intake_date'  => $intakeDate !== '' ? $intakeDate : null,
+                    ':deadline'     => $deadline !== '' ? $deadline : null,
                     ':icon'         => $icon,
                     ':badge_status' => $badgeStatus,
                     ':status'       => $status,
@@ -1588,11 +1804,14 @@ function saveProgram(array $data) {
         }
     }
 
-    // Always mirror to persistent JSON storage so changes are preserved and public pages immediately render
+    if ($pdo !== null && !$dbSaved) {
+        return false;
+    }
     $fileSaved = saveProgramToFallbackFile($data);
-
-    // Return true if saved to DB or fallback file
-    return ($dbSaved || $fileSaved);
+    if ($pdo !== null && !$fileSaved) {
+        error_log('Failed to mirror program changes to fallback storage.');
+    }
+    return $pdo !== null ? $dbSaved : $fileSaved;
 }
 
 /**
@@ -1604,17 +1823,24 @@ function saveProgram(array $data) {
 function deleteProgram($id) {
     $delId = (int)$id;
     $pdo = getDbConnection();
+    $dbDeleted = false;
     if ($pdo !== null) {
         try {
             $stmt = $pdo->prepare("DELETE FROM programs WHERE id = :id");
-            $stmt->execute([':id' => $delId]);
+            $dbDeleted = $stmt->execute([':id' => $delId]);
         } catch (PDOException $e) {
             error_log("Failed to delete program from MySQL: " . $e->getMessage());
         }
     }
 
-    // Always remove from persistent fallback storage
-    return deleteProgramFromFallbackFile($delId);
+    if ($pdo !== null && !$dbDeleted) {
+        return false;
+    }
+    $fileDeleted = deleteProgramFromFallbackFile($delId);
+    if ($pdo !== null && !$fileDeleted) {
+        error_log('Failed to mirror program deletion to fallback storage.');
+    }
+    return $pdo !== null ? $dbDeleted : $fileDeleted;
 }
 
 /**
@@ -1631,9 +1857,9 @@ function getOfferingsFromFallbackFile() {
     $filePath = getOfferingsFallbackFilePath();
     if (file_exists($filePath)) {
         $json = @file_get_contents($filePath);
-        if ($json) {
+        if ($json !== false && $json !== '') {
             $data = json_decode($json, true);
-            if (is_array($data) && !empty($data)) {
+            if (is_array($data) && json_last_error() === JSON_ERROR_NONE) {
                 return $data;
             }
         }
@@ -1702,8 +1928,7 @@ function saveOfferingToFallbackFile(array $data) {
         return $soA <=> $soB;
     });
 
-    @file_put_contents($filePath, json_encode($offerings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    return true;
+    return @file_put_contents($filePath, json_encode($offerings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
 function deleteOfferingFromFallbackFile($id) {
@@ -1715,8 +1940,7 @@ function deleteOfferingFromFallbackFile($id) {
             $filtered[] = $o;
         }
     }
-    @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    return true;
+    return @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
 function getOfferings($activeOnly = false) {
@@ -1729,10 +1953,7 @@ function getOfferings($activeOnly = false) {
             }
             $sql .= " ORDER BY sort_order ASC, id ASC";
             $stmt = $pdo->query($sql);
-            $results = $stmt->fetchAll();
-            if (!empty($results)) {
-                return $results;
-            }
+            return $stmt->fetchAll();
         } catch (PDOException $e) {
             error_log("Failed to fetch offerings from MySQL: " . $e->getMessage());
         }
@@ -1755,7 +1976,7 @@ function getOfferingById($id) {
             $stmt = $pdo->prepare("SELECT * FROM offerings WHERE id = :id LIMIT 1");
             $stmt->execute([':id' => $id]);
             $row = $stmt->fetch();
-            if ($row) return $row;
+            return $row ?: null;
         } catch (PDOException $e) {
             error_log("Failed to get offering by id from MySQL: " . $e->getMessage());
         }
@@ -1806,6 +2027,11 @@ function saveOffering(array $data) {
                     ':status'      => $status,
                     ':id'          => $id
                 ]);
+                if ($dbSaved && $stmt->rowCount() === 0) {
+                    $exists = $pdo->prepare("SELECT 1 FROM offerings WHERE id = :id");
+                    $exists->execute([':id' => $id]);
+                    $dbSaved = (bool)$exists->fetchColumn();
+                }
             } else {
                 $stmt = $pdo->prepare("INSERT INTO offerings 
                     (title, category, badge, icon, description, features, button_text, button_url, sort_order, status)
@@ -1832,22 +2058,36 @@ function saveOffering(array $data) {
         }
     }
 
+    if ($pdo !== null && !$dbSaved) {
+        return false;
+    }
     $fileSaved = saveOfferingToFallbackFile($data);
-    return ($dbSaved || $fileSaved);
+    if ($pdo !== null && !$fileSaved) {
+        error_log('Failed to mirror offering changes to fallback storage.');
+    }
+    return $pdo !== null ? $dbSaved : $fileSaved;
 }
 
 function deleteOffering($id) {
     $delId = (int)$id;
     $pdo = getDbConnection();
+    $dbDeleted = false;
     if ($pdo !== null) {
         try {
             $stmt = $pdo->prepare("DELETE FROM offerings WHERE id = :id");
-            $stmt->execute([':id' => $delId]);
+            $dbDeleted = $stmt->execute([':id' => $delId]);
         } catch (PDOException $e) {
             error_log("Failed to delete offering from MySQL: " . $e->getMessage());
         }
     }
-    return deleteOfferingFromFallbackFile($delId);
+    if ($pdo !== null && !$dbDeleted) {
+        return false;
+    }
+    $fileDeleted = deleteOfferingFromFallbackFile($delId);
+    if ($pdo !== null && !$fileDeleted) {
+        error_log('Failed to mirror offering deletion to fallback storage.');
+    }
+    return $pdo !== null ? $dbDeleted : $fileDeleted;
 }
 
 /**
@@ -1864,9 +2104,9 @@ function getNetworkPartnersFromFallbackFile() {
     $filePath = getNetworkPartnersFallbackFilePath();
     if (file_exists($filePath)) {
         $json = @file_get_contents($filePath);
-        if ($json) {
+        if ($json !== false && $json !== '') {
             $data = json_decode($json, true);
-            if (is_array($data) && !empty($data)) {
+            if (is_array($data) && json_last_error() === JSON_ERROR_NONE) {
                 return $data;
             }
         }
@@ -1937,8 +2177,7 @@ function saveNetworkPartnerToFallbackFile(array $data) {
         return $soA <=> $soB;
     });
 
-    @file_put_contents($filePath, json_encode($partners, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    return true;
+    return @file_put_contents($filePath, json_encode($partners, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
 function deleteNetworkPartnerFromFallbackFile($id) {
@@ -1950,8 +2189,7 @@ function deleteNetworkPartnerFromFallbackFile($id) {
             $filtered[] = $p;
         }
     }
-    @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    return true;
+    return @file_put_contents($filePath, json_encode($filtered, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) !== false;
 }
 
 function getNetworkPartners($activeOnly = false) {
@@ -1964,10 +2202,7 @@ function getNetworkPartners($activeOnly = false) {
             }
             $sql .= " ORDER BY sort_order ASC, id ASC";
             $stmt = $pdo->query($sql);
-            $results = $stmt->fetchAll();
-            if (!empty($results)) {
-                return $results;
-            }
+            return $stmt->fetchAll();
         } catch (PDOException $e) {
             error_log("Failed to fetch network partners from MySQL: " . $e->getMessage());
         }
@@ -1990,7 +2225,7 @@ function getNetworkPartnerById($id) {
             $stmt = $pdo->prepare("SELECT * FROM network_partners WHERE id = :id LIMIT 1");
             $stmt->execute([':id' => $id]);
             $row = $stmt->fetch();
-            if ($row) return $row;
+            return $row ?: null;
         } catch (PDOException $e) {
             error_log("Failed to get network partner by id from MySQL: " . $e->getMessage());
         }
@@ -2046,6 +2281,11 @@ function saveNetworkPartner(array $data) {
                     ':status'      => $status,
                     ':id'          => $id
                 ]);
+                if ($dbSaved && $stmt->rowCount() === 0) {
+                    $exists = $pdo->prepare("SELECT 1 FROM network_partners WHERE id = :id");
+                    $exists->execute([':id' => $id]);
+                    $dbSaved = (bool)$exists->fetchColumn();
+                }
             } else {
                 $stmt = $pdo->prepare("INSERT INTO network_partners 
                     (name, category, badge, location, tagline, description, icon, meta_label, link_text, link_url, sort_order, status)
@@ -2074,22 +2314,36 @@ function saveNetworkPartner(array $data) {
         }
     }
 
+    if ($pdo !== null && !$dbSaved) {
+        return false;
+    }
     $fileSaved = saveNetworkPartnerToFallbackFile($data);
-    return ($dbSaved || $fileSaved);
+    if ($pdo !== null && !$fileSaved) {
+        error_log('Failed to mirror network partner changes to fallback storage.');
+    }
+    return $pdo !== null ? $dbSaved : $fileSaved;
 }
 
 function deleteNetworkPartner($id) {
     $delId = (int)$id;
     $pdo = getDbConnection();
+    $dbDeleted = false;
     if ($pdo !== null) {
         try {
             $stmt = $pdo->prepare("DELETE FROM network_partners WHERE id = :id");
-            $stmt->execute([':id' => $delId]);
+            $dbDeleted = $stmt->execute([':id' => $delId]);
         } catch (PDOException $e) {
             error_log("Failed to delete network partner from MySQL: " . $e->getMessage());
         }
     }
-    return deleteNetworkPartnerFromFallbackFile($delId);
+    if ($pdo !== null && !$dbDeleted) {
+        return false;
+    }
+    $fileDeleted = deleteNetworkPartnerFromFallbackFile($delId);
+    if ($pdo !== null && !$fileDeleted) {
+        error_log('Failed to mirror network partner deletion to fallback storage.');
+    }
+    return $pdo !== null ? $dbDeleted : $fileDeleted;
 }
 
 /**

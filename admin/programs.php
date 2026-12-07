@@ -31,20 +31,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         'funding_text' => trim($_POST['funding_text'] ?? ''),
         'field_access' => trim($_POST['field_access'] ?? ''),
         'description'  => trim($_POST['description'] ?? ''),
+        'eligibility'  => trim($_POST['eligibility'] ?? ''),
+        'benefits'     => trim($_POST['benefits'] ?? ''),
+        'application_steps' => trim($_POST['application_steps'] ?? ''),
+        'intake_date'  => trim($_POST['intake_date'] ?? ''),
+        'deadline'     => trim($_POST['deadline'] ?? ''),
         'icon'         => trim($_POST['icon'] ?? 'fa-seedling'),
         'badge_status' => trim($_POST['badge_status'] ?? 'Applications Open'),
         'status'       => trim($_POST['status'] ?? 'Active'),
         'sort_order'   => (int)($_POST['sort_order'] ?? 1),
     ];
 
+    $validDate = static function ($value) {
+        if ($value === '') {
+            return true;
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $date !== false && $date->format('Y-m-d') === $value;
+    };
+
     if (empty($saveData['title']) || empty($saveData['description'])) {
         $errorMsg = 'Please provide both program title and program description.';
+    } elseif (!$validDate($saveData['intake_date']) || !$validDate($saveData['deadline'])) {
+        $errorMsg = 'Please enter valid intake and deadline dates.';
+    } elseif ($saveData['intake_date'] !== '' && $saveData['deadline'] !== '' && $saveData['deadline'] < $saveData['intake_date']) {
+        $errorMsg = 'The application deadline cannot be earlier than the intake date.';
     } else {
         if (saveProgram($saveData)) {
             header("Location: programs.php?saved=1");
             exit;
         } else {
-            $errorMsg = 'Could not save program to database. Please check connection.';
+            $errorMsg = 'Could not save program. Verify database connectivity or fallback-file permissions.';
         }
     }
 }
@@ -81,7 +98,7 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
         <div class="alert-box mb-6 p-4 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs flex items-center justify-between shadow-sm">
             <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
-                <span class="font-bold">Program track successfully saved and synchronized with database!</span>
+                <span class="font-bold">Program track successfully saved and published to the public directory!</span>
             </div>
             <button type="button" class="alert-close-btn text-emerald-700 hover:text-emerald-950"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -91,7 +108,7 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
         <div class="alert-box mb-6 p-4 rounded-lg bg-red-50 border border-red-300 text-red-900 text-xs flex items-center justify-between shadow-sm">
             <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-trash text-red-600 text-base"></i>
-                <span class="font-bold">Program track has been removed from database.</span>
+                <span class="font-bold">Program track has been removed from the public directory.</span>
             </div>
             <button type="button" class="alert-close-btn text-red-700 hover:text-red-950"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -163,6 +180,16 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
                 </div>
 
                 <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Intake Opens</label>
+                    <input type="date" name="intake_date" value="<?= htmlspecialchars($editingProgram['intake_date'] ?? '') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Application Deadline</label>
+                    <input type="date" name="deadline" value="<?= htmlspecialchars($editingProgram['deadline'] ?? '') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <div>
                     <label class="block font-semibold text-slate-700 mb-1">Publishing Status</label>
                     <select name="status" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600">
                         <option value="Active" <?= ($editingProgram['status'] ?? '') === 'Active' ? 'selected' : '' ?>>Active (Visible on Website)</option>
@@ -179,6 +206,21 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
                 <div class="sm:col-span-2">
                     <label class="block font-semibold text-slate-700 mb-1">Full Program Description <span class="text-red-500">*</span></label>
                     <textarea name="description" rows="3" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600 leading-relaxed"><?= htmlspecialchars($editingProgram['description'] ?? '') ?></textarea>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block font-semibold text-slate-700 mb-1">Eligibility</label>
+                    <textarea name="eligibility" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600"><?= htmlspecialchars($editingProgram['eligibility'] ?? '') ?></textarea>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block font-semibold text-slate-700 mb-1">Benefits & Support</label>
+                    <textarea name="benefits" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600"><?= htmlspecialchars($editingProgram['benefits'] ?? '') ?></textarea>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block font-semibold text-slate-700 mb-1">Application Steps (one step per line)</label>
+                    <textarea name="application_steps" rows="3" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600"><?= htmlspecialchars($editingProgram['application_steps'] ?? '') ?></textarea>
                 </div>
             </div>
 
@@ -213,6 +255,7 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
                         <th class="px-4 py-3">Program Track</th>
                         <th class="px-4 py-3">Duration & Field Lab</th>
                         <th class="px-4 py-3">Funding Terms</th>
+                        <th class="px-4 py-3">Intake / Deadline</th>
                         <th class="px-4 py-3">Badge & Status</th>
                         <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
@@ -220,7 +263,7 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
                 <tbody class="divide-y divide-slate-100 bg-white">
                     <?php if (empty($programs)): ?>
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-slate-400">
+                            <td colspan="7" class="px-4 py-8 text-center text-slate-400">
                                 No programs found. Click "Add New Program" to create one.
                             </td>
                         </tr>
@@ -247,6 +290,10 @@ renderAdminHeader('programs', 'Incubation Programs Manager', 'Programs CMS');
                                 </td>
                                 <td class="px-4 py-3 font-semibold text-emerald-800">
                                     <?= htmlspecialchars($prog['funding_text']) ?>
+                                </td>
+                                <td class="px-4 py-3 text-slate-700 whitespace-nowrap">
+                                    <span class="block text-[11px]">Opens: <?= htmlspecialchars($prog['intake_date'] ?: 'Not set') ?></span>
+                                    <span class="block mt-1 text-[11px]">Deadline: <?= htmlspecialchars($prog['deadline'] ?: 'Not set') ?></span>
                                 </td>
                                 <td class="px-4 py-3">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 block w-max mb-1">

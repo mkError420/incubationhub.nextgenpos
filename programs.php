@@ -4,161 +4,385 @@ $pageTitle = 'Accelerator Programs & Residencies | NextGen Farming Incubation Hu
 $pageDescription = 'Discover NextGen Farming Incubation Hub accelerator cohorts, deep-tech founder residencies, seed capital, and farmland living labs in Bangladesh and emerging markets.';
 require_once __DIR__ . '/includes/header.php';
 
-// Dynamic CMS content
 $progBadge = getSiteSetting('programs_badge', 'Structured Incubation Tracks');
 $progTitle = getSiteSetting('programs_title', 'Programs & Founder Residencies');
-$progDesc  = getSiteSetting('programs_desc', 'From early lab prototypes to multi-district commercial scale, our specialized tracks provide catalytic risk capital, empirical farmland living labs, and global venture guidance.');
+$progDesc = getSiteSetting('programs_desc', 'From early lab prototypes to multi-district commercial scale, our specialized tracks provide catalytic risk capital, empirical farmland living labs, and global venture guidance.');
+$tracksBadge = getSiteSetting('programs_tracks_badge', 'Explore Our Cohorts');
+$tracksTitle = getSiteSetting('programs_tracks_title', 'Find the right track for your next step');
+$tracksDesc = getSiteSetting('programs_tracks_desc', 'Search, filter, and compare our active programs. Expand any track to review eligibility, benefits, and application steps.');
+$curriculumBadge = getSiteSetting('programs_curriculum_badge', 'The Programme Journey');
+$curriculumTitle = getSiteSetting('programs_curriculum_title', 'A practical path from insight to impact');
+$curriculumDesc = getSiteSetting('programs_curriculum_desc', 'Each cohort combines customer discovery, field validation, commercial planning, and a clear next step for growth.');
+$faqBadge = getSiteSetting('programs_faq_badge', 'Need to Know');
+$faqTitle = getSiteSetting('programs_faq_title', 'Frequently Asked Questions');
+$activePrograms = getPrograms(true);
+
+$formatProgramDate = static function ($value) {
+    if (empty($value)) {
+        return 'To be announced';
+    }
+    $timestamp = strtotime($value);
+    return $timestamp === false ? $value : date('j M Y', $timestamp);
+};
+
+$programStages = [];
+$programAvailability = [];
+foreach ($activePrograms as $program) {
+    $stage = trim(explode('•', $program['stage_tag'] ?? '')[0]);
+    $availability = trim($program['badge_status'] ?? '');
+    if ($stage !== '') {
+        $programStages[$stage] = $stage;
+    }
+    if ($availability !== '') {
+        $programAvailability[$availability] = $availability;
+    }
+}
 ?>
 
-<!-- Header Banner -->
-<section class="relative bg-gradient-to-b from-agro-50/70 to-white pt-16 pb-20 border-b border-agro-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section class="bg-[#f7f6f1] border-b border-[#e7e4d8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div class="max-w-3xl">
-            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-agro-100 text-agro-800 border border-agro-200 mb-4">
-                <i class="fa-solid fa-rocket mr-1.5 text-agro-700"></i> <?= htmlspecialchars($progBadge) ?>
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]">
+                <span class="w-7 h-px bg-[#a98a4a]"></span><?= htmlspecialchars($progBadge) ?>
             </span>
-            <h1 class="text-4xl sm:text-5xl font-extrabold text-agro-950 tracking-tight leading-tight">
+            <h1 class="mt-4 text-4xl sm:text-5xl font-serif font-bold text-[#18332c] tracking-tight leading-tight">
                 <?= htmlspecialchars($progTitle) ?>
             </h1>
-            <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p class="mt-5 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
                 <?= htmlspecialchars($progDesc) ?>
             </p>
         </div>
     </div>
 </section>
 
-<!-- Active Accelerator Programs Section (Dynamic from Database & Admin) -->
-<section class="py-20 bg-white border-b border-gray-100">
+<section id="program-directory" class="py-16 sm:py-20 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-2xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-agro-700">Flagship Tracks</span>
-            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Accelerating Every Stage of Growth</h2>
-            <p class="mt-2 text-sm text-slate-500">Structured programs built specifically for agricultural founders in emerging economies.</p>
+        <header class="max-w-3xl mb-9">
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($tracksBadge) ?></span>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($tracksTitle) ?></h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($tracksDesc) ?></p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-[#f7f6f1] border border-[#e7e4d8]">
+            <label class="md:col-span-1">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Search programs</span>
+                <input id="program-search" type="search" placeholder="Name, stage, or support" class="w-full px-3 py-2.5 bg-white border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#81652a]">
+            </label>
+            <label>
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Stage</span>
+                <select id="program-stage-filter" class="w-full px-3 py-2.5 bg-white border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#81652a]">
+                    <option value="">All stages</option>
+                    <?php foreach ($programStages as $stage): ?>
+                        <option value="<?= htmlspecialchars($stage) ?>"><?= htmlspecialchars($stage) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Availability</span>
+                <select id="program-availability-filter" class="w-full px-3 py-2.5 bg-white border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#81652a]">
+                    <option value="">All availability</option>
+                    <?php foreach ($programAvailability as $availability): ?>
+                        <option value="<?= htmlspecialchars($availability) ?>"><?= htmlspecialchars($availability) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
         </div>
 
-        <?php $activePrograms = getPrograms(true); ?>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-            <?php foreach ($activePrograms as $idx => $prog): 
-                $borderStyle = $idx === 0 ? 'border-2 border-emerald-500/30 shadow-lg' : 'border border-gray-200 shadow-sm card-gradient-hover';
-                $btnColor = match ($idx % 4) {
-                    0 => 'bg-agro-800 hover:bg-agro-900',
-                    1 => 'bg-slate-900 hover:bg-black',
-                    2 => 'bg-blue-700 hover:bg-blue-800',
-                    default => 'bg-purple-700 hover:bg-purple-800'
-                };
-            ?>
-            <div class="p-8 sm:p-10 rounded-3xl bg-white <?= $borderStyle ?> relative flex flex-col justify-between">
-                <div class="absolute top-6 right-6">
-                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-bold text-xs rounded-full">
-                        <?= htmlspecialchars($prog['badge_status']) ?>
-                    </span>
-                </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 py-4 border-b border-slate-300">
+            <p id="program-result-count" class="text-xs text-slate-600" aria-live="polite"></p>
+            <p id="compare-notice" class="text-xs text-[#81652a]" aria-live="polite">Select up to three programs to compare.</p>
+        </div>
 
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-agro-50 text-agro-800 flex items-center justify-center text-2xl mb-6">
-                        <i class="fa-solid <?= htmlspecialchars($prog['icon']) ?>"></i>
-                    </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] border-collapse text-left">
+                <thead>
+                    <tr class="bg-[#18332c] text-white text-[10px] uppercase tracking-[0.12em]">
+                        <th class="px-4 py-3 font-semibold w-[28%]">Program</th>
+                        <th class="px-4 py-3 font-semibold">Stage & duration</th>
+                        <th class="px-4 py-3 font-semibold">Funding & field access</th>
+                        <th class="px-4 py-3 font-semibold">Intake</th>
+                        <th class="px-4 py-3 font-semibold">Availability</th>
+                        <th class="px-4 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="program-list" class="divide-y divide-slate-200">
+                    <?php foreach ($activePrograms as $idx => $program):
+                        $programId = 'program-' . (int)($program['id'] ?? $idx);
+                        $stage = trim(explode('•', $program['stage_tag'] ?? '')[0]);
+                        $intakeDate = $formatProgramDate($program['intake_date'] ?? '');
+                        $deadline = $formatProgramDate($program['deadline'] ?? '');
+                        $searchText = implode(' ', [
+                            $program['title'] ?? '',
+                            $program['stage_tag'] ?? '',
+                            $program['duration'] ?? '',
+                            $program['funding_text'] ?? '',
+                            $program['field_access'] ?? '',
+                            $program['description'] ?? '',
+                            $program['eligibility'] ?? '',
+                            $program['benefits'] ?? '',
+                            $program['badge_status'] ?? ''
+                        ]);
+                        $steps = preg_split('/\r\n|\r|\n/', trim($program['application_steps'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+                    ?>
+                        <tr class="program-row align-top hover:bg-[#fbfaf6]"
+                            data-search="<?= htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8') ?>"
+                            data-stage="<?= htmlspecialchars($stage, ENT_QUOTES, 'UTF-8') ?>"
+                            data-availability="<?= htmlspecialchars($program['badge_status'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                            data-expanded="false">
+                            <td class="px-4 py-5">
+                                <div class="flex items-start gap-3">
+                                    <span class="mt-0.5 text-[#81652a]"><i class="fa-solid <?= htmlspecialchars($program['icon'] ?? 'fa-seedling') ?>"></i></span>
+                                    <div>
+                                        <h3 class="font-serif font-bold text-[#18332c]"><?= htmlspecialchars($program['title'] ?? '') ?></h3>
+                                        <p class="mt-1 text-xs text-slate-600 leading-relaxed"><?= htmlspecialchars($program['description'] ?? '') ?></p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-4 py-5 text-xs text-slate-700">
+                                <span class="block font-semibold text-slate-900"><?= htmlspecialchars($stage) ?></span>
+                                <span class="block mt-1"><?= htmlspecialchars($program['duration'] ?? 'Duration not specified') ?></span>
+                            </td>
+                            <td class="px-4 py-5 text-xs text-slate-700">
+                                <span class="block font-semibold text-slate-900"><?= htmlspecialchars($program['funding_text'] ?? 'Details on request') ?></span>
+                                <span class="block mt-1"><?= htmlspecialchars($program['field_access'] ?? 'Field access details on request') ?></span>
+                            </td>
+                            <td class="px-4 py-5 text-xs text-slate-700 whitespace-nowrap">
+                                <span class="block">Opens: <?= htmlspecialchars($intakeDate) ?></span>
+                                <span class="block mt-1">Deadline: <?= htmlspecialchars($deadline) ?></span>
+                            </td>
+                            <td class="px-4 py-5 text-xs">
+                                <span class="inline-block px-2 py-1 border border-[#d9c99f] bg-[#f7f2e5] text-[#705622] font-semibold">
+                                    <?= htmlspecialchars($program['badge_status'] ?? 'Availability not specified') ?>
+                                </span>
+                            </td>
+                            <td class="px-4 py-5">
+                                <div class="flex flex-col items-start gap-3 text-xs">
+                                    <label class="inline-flex items-center gap-2 text-slate-700 cursor-pointer">
+                                        <input class="program-compare accent-[#18332c]" type="checkbox" value="<?= htmlspecialchars($programId) ?>"
+                                            data-title="<?= htmlspecialchars($program['title'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-stage="<?= htmlspecialchars($stage, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-duration="<?= htmlspecialchars($program['duration'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-funding="<?= htmlspecialchars($program['funding_text'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-field="<?= htmlspecialchars($program['field_access'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-intake="<?= htmlspecialchars($intakeDate, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-deadline="<?= htmlspecialchars($deadline, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-eligibility="<?= htmlspecialchars($program['eligibility'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-benefits="<?= htmlspecialchars($program['benefits'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                        Compare
+                                    </label>
+                                    <button type="button" class="program-detail-toggle font-semibold text-[#18332c] underline underline-offset-2" aria-expanded="false" aria-controls="<?= htmlspecialchars($programId) ?>-details">
+                                        View details
+                                    </button>
+                                    <a class="font-semibold text-[#81652a] underline underline-offset-2" href="contact.php?category=Entrepreneur&amp;program=<?= rawurlencode($program['title'] ?? '') ?>">Enquire</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="<?= htmlspecialchars($programId) ?>-details" class="program-detail-row bg-[#f7f6f1]" hidden>
+                            <td colspan="6" class="px-5 py-6 sm:px-8">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#81652a]">Who should apply</h4>
+                                        <p class="mt-2 text-slate-700 leading-relaxed"><?= nl2br(htmlspecialchars($program['eligibility'] ?? 'Contact our team for eligibility details.')) ?></p>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#81652a]">Benefits & support</h4>
+                                        <p class="mt-2 text-slate-700 leading-relaxed"><?= nl2br(htmlspecialchars($program['benefits'] ?? 'Contact our team for program support details.')) ?></p>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#81652a]">Application steps</h4>
+                                        <?php if (!empty($steps)): ?>
+                                            <ol class="mt-2 list-decimal list-inside space-y-1 text-slate-700">
+                                                <?php foreach ($steps as $step): ?><li><?= htmlspecialchars($step) ?></li><?php endforeach; ?>
+                                            </ol>
+                                        <?php else: ?>
+                                            <p class="mt-2 text-slate-700">Contact our team for application instructions.</p>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <p id="program-empty-state" class="hidden py-10 text-center text-sm text-slate-500">No programs match these filters.</p>
 
-                    <h3 class="text-2xl font-black text-slate-900 mb-2"><?= htmlspecialchars($prog['title']) ?></h3>
-                    <span class="text-xs font-bold text-agro-700 uppercase tracking-wider block mb-4"><?= htmlspecialchars($prog['stage_tag']) ?></span>
-
-                    <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                        <?= htmlspecialchars($prog['description']) ?>
-                    </p>
-
-                    <div class="space-y-3 pt-2 pb-6 border-t border-gray-100 text-xs">
-                        <?php if (!empty($prog['funding_text'])): ?>
-                            <div class="flex items-center justify-between text-slate-700">
-                                <span class="font-semibold flex items-center"><i class="fa-solid fa-coins text-amber-500 mr-2"></i> Catalytic Funding:</span>
-                                <span class="font-bold text-agro-900"><?= htmlspecialchars($prog['funding_text']) ?></span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if (!empty($prog['duration'])): ?>
-                            <div class="flex items-center justify-between text-slate-700">
-                                <span class="font-semibold flex items-center"><i class="fa-solid fa-clock text-blue-500 mr-2"></i> Duration:</span>
-                                <span class="font-bold text-slate-900"><?= htmlspecialchars($prog['duration']) ?></span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if (!empty($prog['field_access'])): ?>
-                            <div class="flex items-center justify-between text-slate-700">
-                                <span class="font-semibold flex items-center"><i class="fa-solid fa-vial text-emerald-500 mr-2"></i> Field Access:</span>
-                                <span class="font-bold text-slate-900"><?= htmlspecialchars($prog['field_access']) ?></span>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <div class="pt-6 border-t border-gray-100 flex items-center justify-between">
-                    <a href="contact.php?category=Entrepreneur" class="inline-flex items-center px-5 py-2.5 <?= $btnColor ?> text-white font-bold text-xs rounded-xl shadow transition">
-                        Apply for <?= htmlspecialchars($prog['title']) ?> <i class="fa-solid fa-arrow-right ml-2 text-[10px]"></i>
-                    </a>
-                    <span class="text-[11px] text-slate-400">Selective Intake</span>
-                </div>
+        <section id="program-comparison" class="mt-10 border border-[#d8d5ca] bg-[#fbfaf6]" aria-labelledby="program-comparison-title" hidden>
+            <div class="px-4 py-3 border-b border-[#d8d5ca]">
+                <h3 id="program-comparison-title" class="font-serif font-bold text-lg text-[#18332c]">Program comparison</h3>
             </div>
-            <?php endforeach; ?>
-        </div>
-
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[720px] text-left text-xs">
+                    <thead id="program-comparison-head" class="bg-white"></thead>
+                    <tbody id="program-comparison-body" class="divide-y divide-[#e7e4d8]"></tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </section>
 
-<!-- Curriculum Timeline Breakdown (Dynamic from Admin Dashboard) -->
-<section id="curriculum" class="py-20 bg-[#f8fafc] border-b border-gray-200">
+<section id="curriculum" class="py-16 sm:py-20 bg-[#f7f6f1] border-b border-[#e7e4d8]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-2xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-wider text-agro-700">The 16-Week Journey</span>
-            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Incubation Curriculum Architecture</h2>
-            <p class="mt-2 text-sm text-slate-500">How we turn early ideas into investable, high-impact ventures.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <?php for ($i = 1; $i <= 4; $i++): 
-                $weeks = getSiteSetting("curriculum_phase{$i}_weeks", "Weeks " . (($i-1)*4 + 1) . " - " . ($i*4));
+        <header class="max-w-3xl mb-10">
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($curriculumBadge) ?></span>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($curriculumTitle) ?></h2>
+            <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed"><?= htmlspecialchars($curriculumDesc) ?></p>
+        </header>
+        <div class="grid grid-cols-1 md:grid-cols-4 border-t border-l border-[#d8d5ca]">
+            <?php for ($i = 1; $i <= 4; $i++):
+                $weeks = getSiteSetting("curriculum_phase{$i}_weeks", 'Weeks ' . (($i - 1) * 4 + 1) . ' - ' . ($i * 4));
                 $title = getSiteSetting("curriculum_phase{$i}_title", "Phase {$i}");
-                $desc  = getSiteSetting("curriculum_phase{$i}_desc", "");
+                $desc = getSiteSetting("curriculum_phase{$i}_desc", '');
             ?>
-            <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm relative">
-                <span class="text-xs font-black text-agro-700 bg-agro-50 px-2.5 py-1 rounded-md inline-block mb-3"><?= htmlspecialchars($weeks) ?></span>
-                <h4 class="font-bold text-base text-slate-900 mb-2"><?= htmlspecialchars($title) ?></h4>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    <?= htmlspecialchars($desc) ?>
-                </p>
-            </div>
+                <article class="p-6 bg-white border-r border-b border-[#d8d5ca]">
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#81652a]"><?= htmlspecialchars($weeks) ?></span>
+                    <h3 class="mt-3 font-serif font-bold text-lg text-[#18332c]"><?= htmlspecialchars($title) ?></h3>
+                    <p class="mt-2 text-sm text-slate-600 leading-relaxed"><?= htmlspecialchars($desc) ?></p>
+                </article>
             <?php endfor; ?>
         </div>
-
     </div>
 </section>
 
-<!-- Frequently Asked Questions Accordion (Dynamic from Admin Dashboard) -->
-<section class="py-20 bg-white">
+<section class="py-16 sm:py-20 bg-white">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center mb-12">
-            <span class="text-xs font-bold uppercase tracking-wider text-agro-700">Clarifications</span>
-            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Frequently Asked Questions</h2>
-        </div>
-
-        <div class="space-y-4">
-            <?php for ($f = 1; $f <= 4; $f++): 
-                $faqQ = getSiteSetting("faq{$f}_q", "");
-                $faqA = getSiteSetting("faq{$f}_a", "");
+        <header class="mb-8">
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-[#81652a]"><?= htmlspecialchars($faqBadge) ?></span>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-serif font-bold text-[#18332c]"><?= htmlspecialchars($faqTitle) ?></h2>
+        </header>
+        <div class="divide-y divide-slate-200 border-y border-slate-200">
+            <?php for ($f = 1; $f <= 4; $f++):
+                $faqQ = getSiteSetting("faq{$f}_q", '');
+                $faqA = getSiteSetting("faq{$f}_a", '');
                 if (empty($faqQ)) continue;
             ?>
-            <div class="border border-gray-200 rounded-2xl overflow-hidden">
-                <button type="button" class="w-full text-left px-6 py-4.5 bg-gray-50/70 hover:bg-gray-100 flex items-center justify-between font-bold text-slate-900 text-sm faq-question-btn">
-                    <span><?= htmlspecialchars($faqQ) ?></span>
-                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 faq-chevron"></i>
-                </button>
-                <div class="px-6 py-4 text-xs text-slate-600 leading-relaxed hidden faq-answer-content bg-white border-t border-gray-100">
-                    <?= nl2br(htmlspecialchars($faqA)) ?>
+                <div>
+                    <button type="button" class="w-full text-left py-5 flex items-center justify-between gap-4 font-semibold text-slate-900 text-sm faq-question-btn">
+                        <span><?= htmlspecialchars($faqQ) ?></span>
+                        <i class="fa-solid fa-chevron-down text-xs text-[#81652a] transition-transform duration-200 faq-chevron"></i>
+                    </button>
+                    <div class="pb-5 text-sm text-slate-600 leading-relaxed hidden faq-answer-content">
+                        <?= nl2br(htmlspecialchars($faqA)) ?>
+                    </div>
                 </div>
-            </div>
             <?php endfor; ?>
         </div>
-
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const list = document.getElementById('program-list');
+    if (!list) return;
+
+    const rows = Array.from(list.querySelectorAll('.program-row'));
+    const search = document.getElementById('program-search');
+    const stageFilter = document.getElementById('program-stage-filter');
+    const availabilityFilter = document.getElementById('program-availability-filter');
+    const resultCount = document.getElementById('program-result-count');
+    const emptyState = document.getElementById('program-empty-state');
+    const comparePanel = document.getElementById('program-comparison');
+    const compareHead = document.getElementById('program-comparison-head');
+    const compareBody = document.getElementById('program-comparison-body');
+    const compareNotice = document.getElementById('compare-notice');
+    const compareFields = [
+        ['Stage', 'stage'],
+        ['Duration', 'duration'],
+        ['Funding', 'funding'],
+        ['Field access', 'field'],
+        ['Intake opens', 'intake'],
+        ['Application deadline', 'deadline'],
+        ['Eligibility', 'eligibility'],
+        ['Benefits & support', 'benefits']
+    ];
+
+    function filterPrograms() {
+        const query = search.value.trim().toLocaleLowerCase();
+        const stage = stageFilter.value;
+        const availability = availabilityFilter.value;
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const matches = (!query || row.dataset.search.toLocaleLowerCase().includes(query))
+                && (!stage || row.dataset.stage === stage)
+                && (!availability || row.dataset.availability === availability);
+            row.hidden = !matches;
+            const detailRow = document.getElementById(row.querySelector('.program-detail-toggle').getAttribute('aria-controls'));
+            if (detailRow) detailRow.hidden = !matches || row.dataset.expanded !== 'true';
+            if (matches) visibleCount++;
+        });
+
+        resultCount.textContent = visibleCount + (visibleCount === 1 ? ' program shown' : ' programs shown');
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    rows.forEach(function (row) {
+        const detailButton = row.querySelector('.program-detail-toggle');
+        const detailRow = document.getElementById(detailButton.getAttribute('aria-controls'));
+        detailButton.addEventListener('click', function () {
+            const expanded = row.dataset.expanded !== 'true';
+            row.dataset.expanded = expanded ? 'true' : 'false';
+            detailButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            detailButton.textContent = expanded ? 'Hide details' : 'View details';
+            detailRow.hidden = !expanded || row.hidden;
+        });
+    });
+
+    [search, stageFilter, availabilityFilter].forEach(function (control) {
+        control.addEventListener('input', filterPrograms);
+        control.addEventListener('change', filterPrograms);
+    });
+
+    function updateComparison() {
+        const checkboxes = Array.from(list.querySelectorAll('.program-compare'));
+        const selected = checkboxes.filter(function (checkbox) { return checkbox.checked; });
+        checkboxes.forEach(function (checkbox) {
+            checkbox.disabled = selected.length >= 3 && !checkbox.checked;
+        });
+        compareNotice.textContent = selected.length >= 3
+            ? 'Three programs selected. Unselect one to compare another.'
+            : 'Select up to three programs to compare.';
+        comparePanel.hidden = selected.length === 0;
+        compareHead.replaceChildren();
+        compareBody.replaceChildren();
+        if (selected.length === 0) return;
+
+        const heading = document.createElement('tr');
+        const labelHeading = document.createElement('th');
+        labelHeading.className = 'px-4 py-3 font-semibold text-slate-700';
+        labelHeading.textContent = 'Program detail';
+        heading.appendChild(labelHeading);
+        selected.forEach(function (checkbox) {
+            const cell = document.createElement('th');
+            cell.className = 'px-4 py-3 font-serif text-sm text-[#18332c]';
+            cell.textContent = checkbox.dataset.title;
+            heading.appendChild(cell);
+        });
+        compareHead.appendChild(heading);
+
+        compareFields.forEach(function (field) {
+            const row = document.createElement('tr');
+            const label = document.createElement('th');
+            label.className = 'px-4 py-3 font-semibold text-slate-700 align-top';
+            label.textContent = field[0];
+            row.appendChild(label);
+            selected.forEach(function (checkbox) {
+                const cell = document.createElement('td');
+                cell.className = 'px-4 py-3 text-slate-600 align-top';
+                cell.textContent = checkbox.dataset[field[1]] || 'Not specified';
+                row.appendChild(cell);
+            });
+            compareBody.appendChild(row);
+        });
+    }
+
+    list.addEventListener('change', function (event) {
+        if (event.target.matches('.program-compare')) updateComparison();
+    });
+
+    filterPrograms();
+    updateComparison();
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

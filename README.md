@@ -107,16 +107,27 @@ Copy or symlink the folder into `htdocs` or `www` directory:
 - Team profiles are managed in the same About Us CMS tab, and programme cards stay synchronized with the Programs Manager.
 
 ### 3. Programs (`programs.php`)
-- In-depth program cards for **AgriTech Ignite Accelerator** (Pre-seed), **HarvestScale Growth Cohort** (Series Seed/A), **ClimateSmart Bio-Residency**, and **Women in AgriTech Fellowship**.
-- 16-week incubation curriculum architecture across 4 phases.
-- Interactive FAQ accordion built with jQuery.
+- Classic, cardless program directory with search, stage and availability filters, side-by-side comparison, and expandable eligibility, benefits, and application steps.
+- Intake dates and application deadlines are displayed alongside each active program.
+- Program details, dates, curriculum copy, and FAQs are managed in **Admin Dashboard → Programs & Cohorts** and **Site Content CMS → Programs**.
+- 16-week incubation curriculum architecture across 4 phases and an interactive FAQ accordion.
 
-### 4. Contact / Apply (`contact.php`)
+### 4. Core Offerings (`offerings.php`)
+- Classic service directory with category filters, search, a capability matrix, and FAQs; active service records are maintained in **Admin Dashboard → Core Offerings**.
+- Page headings, introductory copy, statistics, matrix labels, and FAQs are editable in **Site Content CMS → Core Offerings**.
+
+### 5. Networking (`networking.php`)
+- Searchable, filterable directory of active ecosystem partners, plus editable regional hubs and field stations.
+- Partner records are managed in **Admin Dashboard → Networking**; page copy, statistics, calls to action, and regional nodes are managed in **Site Content CMS → Networking**.
+
+Programs, offerings, networking records, and CMS settings use MySQL as the source of truth when it is connected. JSON fallback files are used when MySQL is unavailable; failed database writes are reported instead of being presented as successful.
+
+### 6. Contact / Apply (`contact.php`)
 - Interactive stakeholder category selector (Entrepreneur, Investor, Support Organisation, Mentor).
 - Dynamic contextual fields: adjusts sub-interest dropdown, URL labels (Pitch deck vs. Portfolio vs. Profile), and custom placeholder prompts based on selected category.
 - Seamless AJAX submission via jQuery to `api/submit.php` with real-time feedback toast notifications and submission ID generation.
 
-### 5. Admin Idea Pitch Archive (`admin/ideas.php`)
+### 7. Admin Idea Pitch Archive (`admin/ideas.php`)
 - Review and manage idea submissions received through the retired intake page.
 - Embedded video player modal to stream 5-minute pitch videos directly inside the admin console.
 - One-click WhatsApp link (`https://wa.me/...`) to chat directly with applicants.
