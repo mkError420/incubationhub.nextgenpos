@@ -356,7 +356,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="mt-12 <?= $videoGridClass ?>">
                 <?php foreach ($trackRecordVideos as $vid): ?>
                     <div class="rounded-3xl overflow-hidden border border-gray-200 bg-slate-950 shadow-sm">
-                        <video class="w-full aspect-video object-cover block" controls preload="metadata" playsinline>
+                        <video class="w-full aspect-video object-cover block" autoplay muted controls preload="metadata" playsinline>
                             <source src="<?= htmlspecialchars(ltrim($vid['video_path'], '/')) ?>" type="<?= htmlspecialchars($vid['mime_type'] ?? 'video/mp4') ?>">
                         </video>
                     </div>
