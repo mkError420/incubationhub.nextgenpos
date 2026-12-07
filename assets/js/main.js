@@ -197,12 +197,10 @@ $(document).ready(function () {
         $('#message').attr('placeholder', config.messagePlaceholder);
 
         // Highlight selected category pill
-        $('.category-pill-btn').removeClass('border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500')
-                               .addClass('border-gray-200 bg-white text-gray-700 hover:border-emerald-300');
+        $('.category-pill-btn').removeClass('contact-category-active');
         
         $(`.category-pill-btn[data-category="${category}"]`)
-            .removeClass('border-gray-200 bg-white text-gray-700')
-            .addClass('border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500');
+            .addClass('contact-category-active');
         
         $('#selected-category-input').val(category);
     }
@@ -299,7 +297,7 @@ $(document).ready(function () {
         // Disable button & show spinner
         $submitBtn.prop('disabled', true).addClass('opacity-75 cursor-not-allowed');
         $btnSpinner.removeClass('hidden');
-        $btnText.text('Transmitting Application...');
+        $btnText.text('Sending...');
         $alertBox.empty().hide();
 
         // Perform AJAX Request
@@ -314,14 +312,14 @@ $(document).ready(function () {
                     
                     // Show in-page confirmation banner
                     const successBanner = `
-                        <div class="p-6 bg-emerald-50 border-2 border-emerald-500 rounded-2xl text-emerald-900 mb-6 flex items-start space-x-4">
-                            <i class="fa-solid fa-circle-check text-emerald-600 text-3xl mt-1"></i>
+                        <div class="contact-success-banner mb-6 flex items-start space-x-4 border p-6">
+                            <i class="fa-solid fa-circle-check mt-1 text-3xl"></i>
                             <div>
-                                <h3 class="font-bold text-lg">Thank You for Connecting with NextGen Hub!</h3>
-                                <p class="text-sm text-emerald-800 mt-1 leading-relaxed">
-                                    Your profile has been routed to our ecosystem review committee. A member of our acceleration or investment team will reach out within 2 business days.
+                                <h3 class="text-lg font-bold">Thank you for contacting NextGen Hub.</h3>
+                                <p class="mt-1 text-sm leading-relaxed">
+                                    Your enquiry has been received. Our team will review it and follow up.
                                 </p>
-                                <span class="inline-block mt-3 px-3 py-1 bg-emerald-200 text-emerald-900 text-xs font-semibold rounded-full">
+                                <span class="mt-3 inline-block border px-3 py-1 text-xs font-semibold">
                                     Submission ID: #${response.id || 'NXT-' + Math.floor(1000 + Math.random() * 9000)}
                                 </span>
                             </div>
@@ -353,7 +351,7 @@ $(document).ready(function () {
                 // Restore button state
                 $submitBtn.prop('disabled', false).removeClass('opacity-75 cursor-not-allowed');
                 $btnSpinner.addClass('hidden');
-                $btnText.text('Submit Application / Inquiry');
+                $btnText.text($submitBtn.attr('data-default-text') || 'Submit Application / Inquiry');
             }
         });
     });

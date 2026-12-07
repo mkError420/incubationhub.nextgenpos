@@ -21,6 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         'metric_ventures', 'metric_ventures_suffix', 'metric_ventures_desc',
         'metric_capital', 'metric_organizers', 'metric_organizers_suffix', 'metric_organizers_desc',
         'contact_email', 'contact_phone', 'contact_address', 'admissions_email', 'investors_email',
+        'contact_page_badge', 'contact_page_title', 'contact_page_desc',
+        'contact_form_title', 'contact_form_step1', 'contact_form_step2', 'contact_form_step3',
+        'contact_submit_label', 'contact_privacy_note',
+        'contact_response_title', 'contact_response_time', 'contact_response_desc',
+        'contact_office_title', 'contact_inboxes_title',
 
         // Programs Page Content
         'programs_badge', 'programs_title', 'programs_desc',
@@ -347,6 +352,9 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
             <a href="../networking.php" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
                 Networking
             </a>
+            <a href="../contact.php" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
+                Contact
+            </a>
         </div>
     </div>
 
@@ -578,6 +586,77 @@ renderAdminHeader('content', 'Website Content CMS', 'Content CMS');
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Investor Relations Email</label>
                         <input type="email" name="investors_email" value="<?= htmlspecialchars($settings['investors_email'] ?? '') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Contact Page Content</h2>
+                        <p class="text-[11px] text-slate-500">Manage the Contact page introduction, form headings, response details, and contact-card headings.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Intro Badge</label>
+                        <input type="text" name="contact_page_badge" value="<?= htmlspecialchars($settings['contact_page_badge'] ?? 'Contact the Hub') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Page Title</label>
+                        <input type="text" name="contact_page_title" value="<?= htmlspecialchars($settings['contact_page_title'] ?? 'Let\'s build a stronger food future together.') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Introduction</label>
+                        <textarea name="contact_page_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700"><?= htmlspecialchars($settings['contact_page_desc'] ?? 'Tell us about your work and how you would like to engage with the NextGen Farming Incubation Hub. Choose the most relevant track and our team will follow up.') ?></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Form Heading</label>
+                        <input type="text" name="contact_form_title" value="<?= htmlspecialchars($settings['contact_form_title'] ?? 'Send us an enquiry') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Submit Button Label</label>
+                        <input type="text" name="contact_submit_label" value="<?= htmlspecialchars($settings['contact_submit_label'] ?? 'Send enquiry') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step 1 Heading</label>
+                        <input type="text" name="contact_form_step1" value="<?= htmlspecialchars($settings['contact_form_step1'] ?? '1. Choose your area of interest') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step 2 Heading</label>
+                        <input type="text" name="contact_form_step2" value="<?= htmlspecialchars($settings['contact_form_step2'] ?? '2. Your contact details') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step 3 Heading</label>
+                        <input type="text" name="contact_form_step3" value="<?= htmlspecialchars($settings['contact_form_step3'] ?? '3. Tell us more') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Privacy Note</label>
+                        <input type="text" name="contact_privacy_note" value="<?= htmlspecialchars($settings['contact_privacy_note'] ?? 'Your information will only be used to respond to this enquiry.') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Response Card Heading</label>
+                        <input type="text" name="contact_response_title" value="<?= htmlspecialchars($settings['contact_response_title'] ?? 'What happens next') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Response Time</label>
+                        <input type="text" name="contact_response_time" value="<?= htmlspecialchars($settings['contact_response_time'] ?? 'Within two business days') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Response Details</label>
+                        <textarea name="contact_response_desc" rows="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700"><?= htmlspecialchars($settings['contact_response_desc'] ?? 'We will review your message and direct it to the relevant team.') ?></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Office Card Heading</label>
+                        <input type="text" name="contact_office_title" value="<?= htmlspecialchars($settings['contact_office_title'] ?? 'Dhaka operations hub') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sector Inboxes Heading</label>
+                        <input type="text" name="contact_inboxes_title" value="<?= htmlspecialchars($settings['contact_inboxes_title'] ?? 'Direct sector inboxes') ?>" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-700">
                     </div>
                 </div>
             </div>

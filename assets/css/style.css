@@ -598,3 +598,31 @@ body {
         transition: none;
     }
 }
+
+.page-contact .form-input-focus:focus {
+    border-color: #81652a;
+    box-shadow: 0 0 0 3px rgba(129, 101, 42, 0.14);
+}
+
+.page-contact .contact-category-active {
+    border-color: #a98a4a;
+    color: #705622;
+    background: #f7f2e5;
+    box-shadow: inset 0 0 0 1px rgba(129, 101, 42, 0.12);
+}
+
+.page-contact .contact-success-banner {
+    border-color: #a98a4a;
+    color: #18332c;
+    background: #f7f6f1;
+}
+
+.page-contact .contact-success-banner > i {
+    color: #81652a;
+}
+
+.page-contact .contact-success-banner span {
+    border-color: #d8d5ca;
+    color: #705622;
+    background: #fff;
+}
